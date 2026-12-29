@@ -17,6 +17,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import { sanitizeSchema } from '../../../lib/sanitize-schema';
 import { rehypeFigcaption } from '../../../lib/rehype-figcaption';
+import { rehypeSlug, type TocEntry } from '../../../lib/rehype-slug';
 import rehypeKatex from 'rehype-katex';
 
 // 引入神仙代码高亮主题（Atom One Dark）
@@ -24,7 +25,7 @@ import 'highlight.js/styles/atom-one-dark.css';
 import { siteConfig } from '../../../siteConfig';
 import ClientSocials from '../../../components/ClientSocials';
 import BackButton from '../../../components/BackButton';
-import ClientTOC from '../../../components/ClientTOC';
+import ClientTOC, { MobileArticleToc } from '../../../components/ClientTOC';
 import CodeCopy from '../../../components/CodeCopy';
 import Avatar from '../../../components/Avatar';
 import ReadingProgressBar from '../../../components/ReadingProgressBar';
@@ -106,14 +107,6 @@ const getChatterData = cache(async (slug: string) => {
   const charCount = plainText.replace(/\s/g, '').length;
   const readingMinutes = Math.max(1, Math.ceil(charCount / 300));
 
-  // ---- 目录：从 markdown 提取 h1-h3 标题（跳过代码块）；id 由 ClientTOC 内部按规则生成对齐 ----
-  const tocItems: { level: number; text: string; id: string }[] = [];
-  content.split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g).forEach((block, index) => {
-    if (index % 2 === 1) return;
-    for (const m of block.matchAll(/^(#{1,3})\s+(.+)$/gm)) {
-      tocItems.push({ level: m[1].length, text: m[2].trim(), id: '' });
-    }
-  });
 
   const processedContent = await unified()
     .use(remarkParse)
@@ -129,8 +122,11 @@ const getChatterData = cache(async (slug: string) => {
     .use(rehypeKatex)
     .use(rehypeSanitize, sanitizeSchema)
     .use(rehypeFigcaption)
+    .use(rehypeSlug)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(content);
+
+  const tocItems: TocEntry[] = Array.isArray(processedContent.data.toc) ? (processedContent.data.toc as TocEntry[]) : [];
 
   return {
     slug,
@@ -157,8 +153,10 @@ const getPrevNext = cache((currentSlug: string) => {
     const s = f.replace(/\.md$/, '');
     const c = fs.readFileSync(path.join(chattersDirectory, f), 'utf8');
     const { data } = matter(c);
+    if (data.private) return null;
     return { slug: s, title: data.title || '无标题', date: data.date || '1970-01-01' };
-  }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }).filter((p): p is { slug: string; title: string; date: string } => Boolean(p))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const idx = sorted.findIndex(p => p.slug === currentSlug);
   return {
@@ -177,8 +175,10 @@ const getRecentChatters = cache((currentSlug: string) => {
     const s = f.replace(/\.md$/, '');
     const c = fs.readFileSync(path.join(chattersDirectory, f), 'utf8');
     const { data } = matter(c);
+    if (data.private) return null;
     return { slug: s, title: data.title || '无标题', date: data.date || '1970-01-01' };
-  }).filter(p => p.slug !== currentSlug)
+  }).filter((p): p is { slug: string; title: string; date: string } => Boolean(p))
+    .filter(p => p.slug !== currentSlug)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);
 });
@@ -287,8 +287,8 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
                   </div>
 
                   {chatterData.mood && (
-                    <div className="flex items-center gap-1.5 md:gap-2 text-[var(--warn)] font-bold bg-[color-mix(in_oklab,var(--warn)_8%,transparent)] px-3 md:px-4 py-1.5 md:py-2 rounded-2xl text-xs md:text-sm border border-[color-mix(in_oklab,var(--warn)_25%,transparent)]">
-                      心情：{chatterData.mood}
+                    <div className="flex items-center gap-1.5 text-[var(--ink-soft)] font-medium bg-transparent px-2.5 py-1 rounded-md text-xs border border-[var(--rule)]">
+                      心情 · {chatterData.mood}
                     </div>
                   )}
 
@@ -313,9 +313,10 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
 
               <div className="relative">
 
+                <MobileArticleToc toc={chatterData.tocItems} />
                 <div
                   id="article-content"
-                  className="article-body prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] font-serif transition-colors duration-700 leading-relaxed scroll-smooth"
+                  className="article-body prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] leading-relaxed transition-colors duration-200"
                   dangerouslySetInnerHTML={{ __html: chatterData.contentHtml }}
                 />
                 <CodeCopy containerId="article-content" />
@@ -354,22 +355,22 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
           <aside className="w-full lg:w-[320px] lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto custom-scrollbar flex flex-col gap-6 flex-shrink-0">
             <ClientTOC toc={chatterData.tocItems} />
 
-            <div className="paper-card rounded-2xl p-6 border border-[var(--card-border)] shadow-md text-center">
-              <div className="w-20 h-20 mx-auto rounded-full p-1 border-2 border-[var(--accent)] shadow-md mb-4 hover:rotate-3 transition-transform">
+            <div className="paper-card rounded-md p-6 border border-[var(--card-border)] text-center">
+              <div className="w-20 h-20 mx-auto rounded-full p-1 border-2 border-[var(--accent)] mb-4 hover:rotate-3 transition-transform">
                 <Avatar src={siteConfig.avatarUrl} name={siteConfig.authorName} className="w-full h-full rounded-full" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{siteConfig.authorName}</h3>
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium mb-4">{siteConfig.bio}</p>
+              <p className="text-xl font-bold text-[var(--ink)] mb-2">{siteConfig.authorName}</p>
+              <p className="text-xs text-[var(--ink-soft)] leading-relaxed font-medium mb-4">{siteConfig.bio}</p>
               <ClientSocials />
             </div>
 
-            <div className="paper-card rounded-2xl p-6 border border-[var(--card-border)] shadow-md">
-              <h3 className="font-bold text-[var(--ink)] mb-4 border-l-4 border-[var(--accent)] pl-2 text-xs tracking-widest uppercase">近期杂谈 · Recent Records</h3>
+            <div className="paper-card rounded-md p-6 border border-[var(--card-border)]">
+              <p className="font-bold text-[var(--ink)] mb-4 border-l-4 border-[var(--accent)] pl-2 text-xs tracking-widest uppercase">近期杂谈 · Recent Records</p>
               <div className="space-y-4">
                 {recentChatters.map(p => (
                   <Link key={p.slug} href={`/chatter/${p.slug}`} className="group block">
-                    <h4 className="text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{p.title}</h4>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 font-bold uppercase">{p.date}</p>
+                    <p className="text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{p.title}</p>
+                    <p className="text-xs text-[var(--ink-faint)] mt-1 font-normal">{p.date.split(' ')[0]}</p>
                   </Link>
                 ))}
               </div>

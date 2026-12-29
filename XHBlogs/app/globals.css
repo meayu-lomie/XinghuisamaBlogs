@@ -39,7 +39,7 @@
   --paper-deep: #1c1a16;
   --ink: #eee9df;
   --ink-soft: #a8a093;
-  --ink-faint: #857d70;
+  --ink-faint: #9a9183;
   --rule: rgba(238, 233, 223, .16);
   --accent: #7d9bc7;
   --accent-soft: rgba(125, 155, 199, .45);
@@ -735,16 +735,17 @@ textarea::placeholder {
   &:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in oklab, var(--accent) 6%, transparent); }
 }
 
-/* 文章页首字朱砂：正文首个子元素是段落时，第一字放大染朱砂 */
-.article-body .prose > p:first-child::first-letter,
-.article-body.prose > p:first-child::first-letter {
-  font-size: 2.6em;
-  font-weight: 900;
-  color: var(--accent);
-  float: left;
-  line-height: 1.1;
-  padding-right: 0.12em;
-  padding-top: 0.04em;
+/* 正文字体统一走 --font-reading（含中文字体栈），避免 Tailwind 默认 font-serif 把正文退回纯英文衬线栈 */
+.font-serif {
+  font-family: var(--font-reading) !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+#article-content :where(h1, h2, h3) {
+  scroll-margin-top: 88px;
 }
 
 @utility seal-mark {
@@ -836,8 +837,8 @@ textarea::placeholder {
   background-color: color-mix(in srgb, var(--paper-deep) 65%, transparent);
   padding: 1rem 1.5rem;
   margin: 1.5rem 0;
-  border-radius: 0 0.5rem 0.5rem 0;
-  font-style: italic;
+  border-radius: 2px;
+  font-style: normal;
   color: var(--ink-soft);
 }
 .prose blockquote p { margin: 0; color: inherit; }
@@ -853,7 +854,7 @@ textarea::placeholder {
   background-color: var(--code-bg);
   color: var(--code-fg);
   padding: 1rem;
-  border-radius: 0.75rem;
+  border-radius: 6px;
   overflow-x: auto;
   margin-top: 1rem;
   margin-bottom: 1rem;

@@ -32,15 +32,20 @@ export default function ChatterPage() {
       const { data, content } = matter(fileContents);
       if (data.private) return null;
 
+      const plainText = content.replace(/```[\s\S]*?```/g, ' ').replace(/~~~[\s\S]*?~~~/g, ' ');
+      const charCount = plainText.replace(/\s/g, '').length;
       return {
         slug,
         title: data.title || '',
-        description: excerpt(data.description || content, 80),
+        description: excerpt(typeof data.summary === 'string' && data.summary.trim() ? data.summary : content, 110),
+        summary: typeof data.summary === 'string' ? data.summary : '',
+        content: content,
         date: data.date || '未知时间',
-        tags: data.tags || [],
+        tags: Array.isArray(data.tags) ? data.tags : [],
         mood: data.mood || '',
         cover: data.cover || '',
-        content: content, // 保留原文；摘要由 excerpt 工具剥净 Markdown 后生成
+        charCount,
+        readingMinutes: Math.max(1, Math.ceil(charCount / 300)),
       };
     }).filter((item): item is NonNullable<typeof item> => Boolean(item)).sort((a, b) => (new Date(b.date).getTime() - new Date(a.date).getTime())); // 按时间倒序
   } catch (e) {

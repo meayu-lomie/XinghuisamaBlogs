@@ -2,7 +2,7 @@
 
 一套纸面风格的个人博客系统：宣纸版式（`.theme-xuan`）× 明暗双态，藏青蓝（绀青）强调色，纸片卡片压在全站背景轮播之上。本项目是 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs) 的个性化改造版，由本地前端展示（`XHBlogs/`）与本地管理控制台（`my-blog-manager/`）组成，支持 TipTap 富文本与 Markdown 双模式写作、AI 润色与摘要、草稿管理，并通过推送 GitHub 触发远端自动构建上线。
 
-线上地址：[https://meayu.ipv64.net](https://meayu.ipv64.net)
+线上地址：[https://meayu.dpdns.org](https://meayu.dpdns.org)（当前配置了 Cloudflare Access 保护，仅授权用户可访问）
 
 [![English](https://img.shields.io/badge/Language-English-blue.svg)](README_en.md)
 [![中文](https://img.shields.io/badge/语言-中文-red.svg)](README.md)
@@ -76,12 +76,12 @@
 
 日常流程：
 
-1. **代码开发**：修改代码后在 `origin`（`meayu-lomie/XinghuisamaBlogs`）提交并推送。代码改动不会被管理端的「推送到 GitHub」按钮带上部署仓；如需更新部署仓中的非 `XHBlogs/` 内容，需手动向 `meayu-blog` 推送。
+1. **代码开发**：修改代码后在 `origin`（`meayu-lomie/XinghuisamaBlogs`）提交并推送。管理端代码改动不会被「推送到 GitHub」按钮带上部署仓；如需更新部署仓中的非 `XHBlogs/` 内容，需手动向 `meayu-blog` 推送。
 2. **发布内容**（杂谈、说说、相册、项目、站点配置）：
    - 先在管理端把改动「保存到博客」（写入本地 `XHBlogs/`）；
-   - 再点右上角「推送到 GitHub」（`POST /api/git/publish`，见 `my-blog-manager/cms_core/api/git_publish.py`）：仅对 `XHBlogs/` 子目录执行 `git add` / `git commit`（message 为 `blog: 发布管理端内容改动（YYYY-MM-DD HH:MM）`），然后以 HTTP/1.1 经代理 `127.0.0.1:7890` 执行 `git push meayu-blog main`；
+   - 再点右上角「推送到 GitHub」（`POST /api/git/publish`，见 `my-blog-manager/cms_core/api/git_publish.py`）：以远端 `meayu-blog/main` 最新提交为父提交，通过临时 Git 索引与底层命令生成一个只替换 `XHBlogs/` 子树的新提交（不改动本地分支与暂存区，也不夹带管理端代码改动），再以 HTTP/1.1 经代理 `127.0.0.1:7890` 推送到 `meayu-blog/main`；
    - 远端 VM 轮询 `meayu-blog/main` 自动构建上线。
-3. **域名与图标**：站点域名配置在两份 `siteConfig.ts` 的 `siteUrl`（当前 `https://meayu.ipv64.net`）；站点图标优先取 `faviconUrl`（未配置时回落本地 `/favicon.ico` 与 `/favicon.png`）。
+3. **域名与图标**：站点域名配置在两份 `siteConfig.ts` 的 `siteUrl`（当前 `https://meayu.dpdns.org`）；站点图标优先取 `faviconUrl`（未配置时回落本地 `/favicon.ico` 与 `/favicon.png`）。
 
 ## 配置要点
 

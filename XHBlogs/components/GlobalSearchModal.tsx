@@ -23,8 +23,31 @@ type MomentItem = {
 };
 
 type SearchResultItem =
-  | { type: 'chatter'; item: ChatterItem; url: string; title: string; subtitle: string; date: string }
-  | { type: 'moment'; item: MomentItem; url: string; title: string; subtitle: string; date: string };
+  | { type: 'chatter'; item: ChatterItem; url: string; title: string; subtitle: string; highlights: { text: string; hit: boolean }[]; date: string }
+  | { type: 'moment'; item: MomentItem; url: string; title: string; subtitle: string; highlights: { text: string; hit: boolean }[]; date: string };
+
+/** 在纯文本中定位首个命中位置，截取前后上下文片段供高亮展示 */
+function buildSnippet(plainSource: string, terms: string[], subtitle: string, maxLen = 88) {
+  const lower = plainSource.toLowerCase();
+  let firstPos = -1;
+  for (const t of terms) {
+    const pos = lower.indexOf(t);
+    if (pos !== -1 && (firstPos === -1 || pos < firstPos)) firstPos = pos;
+  }
+  if (firstPos === -1) return [];
+  const windowText = plainSource.slice(Math.max(0, firstPos - 24), firstPos + 40).toLowerCase();
+  // 若简介本身已经包含了命中处上下文，不再重复显示同一段文字
+  if (subtitle && windowText.slice(8, 28) && subtitle.toLowerCase().includes(windowText.slice(8, 28).trim())) return [];
+  const start = Math.max(0, firstPos - 24);
+  const end = Math.min(plainSource.length, start + maxLen);
+  const slice = (start > 0 ? '…' : '') + plainSource.slice(start, end) + (end < plainSource.length ? '…' : '');
+  const escaped = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp('(' + escaped.join('|') + ')', 'gi');
+  return slice.split(re).filter(Boolean).map(part => ({
+    text: part,
+    hit: terms.some(t => part.toLowerCase() === t.toLowerCase()),
+  }));
+}
 
 export default function GlobalSearchModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -36,6 +59,12 @@ export default function GlobalSearchModal() {
   const [retryTick, setRetryTick] = useState(0);
   const retryLoad = () => { setLoadError(false); setHasLoaded(false); setRetryTick(v => v + 1); };
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isMac, setIsMac] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 平台信息只在客户端可读
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.userAgent || navigator.platform || ''));
+  }, []);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -50,6 +79,15 @@ export default function GlobalSearchModal() {
         e.preventDefault();
         if (!isOpen) { triggerRef.current = document.activeElement as HTMLElement; setIsOpen(true); }
         else setIsOpen(false);
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target?.isContentEditable);
+      if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey && !isOpen) {
+        e.preventDefault();
+        triggerRef.current = document.activeElement as HTMLElement;
+        setIsOpen(true);
       }
     };
 
@@ -142,6 +180,7 @@ export default function GlobalSearchModal() {
         url: `/chatter/${c.slug}`,
         title: c.title,
         subtitle: c.description || (c.tags.length > 0 ? `标签：${c.tags.join('、')}` : ''),
+        highlights: buildSnippet(c.searchText || c.description || '', terms, c.description || ''),
         date: c.date ? c.date.split(' ')[0] : '',
       }));
 
@@ -153,6 +192,7 @@ export default function GlobalSearchModal() {
         url: `/moments#${m.id}`,
         title: m.content.slice(0, 40) + (m.content.length > 40 ? '…' : ''),
         subtitle: m.location ? `地点：${m.location}` : '短动态',
+        highlights: buildSnippet(m.searchText || m.content || '', terms, m.location || ''),
         date: m.date ? m.date.split(' ')[0] : '',
       }));
 
@@ -347,7 +387,14 @@ export default function GlobalSearchModal() {
                           <h4 className="text-sm font-bold text-[var(--ink)] truncate">{res.title}</h4>
                         </div>
                         {res.subtitle && (
-                          <p className="text-xs text-[var(--ink-soft)] line-clamp-1">{res.subtitle}</p>
+                          <p className="text-xs text-[var(--ink-faint)] line-clamp-1">{res.subtitle}</p>
+                        )}
+                        {query.trim() && res.highlights.length > 0 && (
+                          <p className="text-xs text-[var(--ink-soft)] leading-relaxed mt-0.5 line-clamp-2">
+                            {res.highlights.map((seg, i) =>
+                              seg.hit ? <mark key={i} className="bg-[color-mix(in_oklab,var(--accent)_18%,transparent)] text-[var(--accent)] rounded-[2px] px-0.5 font-bold">{seg.text}</mark> : <span key={i}>{seg.text}</span>
+                            )}
+                          </p>
                         )}
                       </div>
                       {res.date && (
@@ -364,6 +411,7 @@ export default function GlobalSearchModal() {
               <div className="flex items-center gap-3">
                 <span><kbd className="px-1 py-0.5 rounded bg-[var(--paper)] border border-[var(--card-border)] text-[10px]">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-[var(--paper)] border border-[var(--card-border)] text-[10px]">↓</kbd> 切换</span>
                 <span><kbd className="px-1 py-0.5 rounded bg-[var(--paper)] border border-[var(--card-border)] text-[10px]">↵</kbd> 打开</span>
+                <span className="hidden sm:inline">快捷键：{isMac ? '⌘K' : 'Ctrl K'} 或 /</span>
               </div>
               <div className="flex items-center gap-1">
                 {query.trim() && <span>共 {results.length} 条匹配</span>}

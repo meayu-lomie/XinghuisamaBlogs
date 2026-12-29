@@ -11,6 +11,9 @@ export interface ChatterListItem {
   mood?: string;
   cover?: string;
   description?: string;
+  summary?: string;
+  charCount?: number;
+  readingMinutes?: number;
   formattedDate?: string;
   content?: string;
 }

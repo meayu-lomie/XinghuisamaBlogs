@@ -161,7 +161,7 @@ export default function AboutClient({
           {activeTab === 'intro' && (
             <motion.div key="intro" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
               <div className="relative">
-                <div className="prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-slate-800 dark:text-slate-200 font-serif transition-colors duration-700 leading-relaxed scroll-smooth" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+                <div className="prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] transition-colors duration-200 leading-relaxed" dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </div>
                     </motion.div>
           )}

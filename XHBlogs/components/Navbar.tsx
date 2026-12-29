@@ -2,7 +2,7 @@
 
 import { Link } from 'next-view-transitions';
 import { useState, useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, PanInfo } from 'framer-motion';
 import { siteConfig } from '../siteConfig';
 import NavThemeSwitch from './NavThemeSwitch';
@@ -11,13 +11,19 @@ export default function Navbar() {
   const [showNav, setShowNav] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMac, setIsMac] = useState(false);
   useEffect(() => {
     if (!isMobileMenuOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsMobileMenuOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isMobileMenuOpen]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 平台信息只在客户端可读，挂载后同步避免 hydration 不一致
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.userAgent || navigator.platform || ''));
+  }, []);
   const pathname = usePathname();
+  const router = useRouter();
 
   // --- 物理引擎：菜单转动逻辑 ---
   const wheelRef = useRef<HTMLDivElement>(null);
@@ -41,21 +47,6 @@ export default function Navbar() {
     if (deltaAngle < -180) deltaAngle += 360;
     rawRotation.set(rawRotation.get() + deltaAngle);
   };
-
-  // --- 物理引擎：手机端按钮拖拽逻辑 ---
-  const dragY = useMotionValue(0);
-  const [constraints, setConstraints] = useState({ top: 0, bottom: 0 });
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const vh = window.innerHeight;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 约束值依赖挂载后实测的 window.innerHeight
-      setConstraints({
-        top: -(vh / 2) + 80,
-        bottom: (vh / 2) - 80
-      });
-    }
-  }, []);
 
   useEffect(() => {
     if (isMobileMenuOpen) rawRotation.set(0);
@@ -86,13 +77,13 @@ export default function Navbar() {
     { name: '关于', href: '/about' },
   ];
 
-  // 手机端圆盘导航：全部导航项
   const mobileNavLinks = navLinks;
+  const currentLabel = navLinks.find(l => l.href !== '/' && (pathname === l.href || pathname.startsWith(l.href + '/')))?.name || siteConfig.title;
 
   return (
     <>
       {/* PC端导航栏 */}
-      <header className={`hidden md:block w-full fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b ${showNav ? 'translate-y-0' : '-translate-y-full'} bg-[color-mix(in_oklab,var(--paper)_88%,transparent)] border-[var(--rule)] shadow-sm`}>
+      <header className={`hidden md:block w-full fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b ${showNav ? 'translate-y-0' : '-translate-y-full'} bg-[color-mix(in_oklab,var(--paper)_94%,transparent)] border-[var(--rule)]`}>
         <div className="w-[90%] max-w-6xl mx-auto h-16 flex items-center justify-between px-4 sm:px-[30px] box-border">
           <Link href="/" className="text-xl font-black text-[var(--ink)] tracking-tighter hover:text-[var(--accent)] transition-all duration-300">
             {siteConfig.navTitle || siteConfig.authorName}
@@ -100,30 +91,28 @@ export default function Navbar() {
             {siteConfig.navAfter || '拾光集'}
           </Link>
           <nav className="flex items-center gap-5 text-sm font-bold">
-            {/* PC端依然使用全量的 navLinks */}
             {navLinks.map((link) => {
               const isActive = pathname === link.href || pathname === `${link.href}/`;
               return (
                 <Link key={link.href} href={link.href} className={`relative py-1 transition-colors ${isActive ? 'text-[var(--accent)]' : 'text-[var(--ink-soft)] hover:text-[var(--accent)]'}`}>
                   {link.name}
-                  {isActive && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-[var(--accent)] rounded-full animate-pulse"></span>}
+                  {isActive && <span className="absolute -bottom-1 left-0 right-0 mx-auto h-[2px] bg-[var(--accent)]"></span>}
                 </Link>
               );
             })}
             {/* 全局搜索快捷入口 */}
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('open-global-search'))}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-[var(--accent)] hover:bg-[color-mix(in_oklab,var(--card)_80%,transparent)] border border-[var(--rule)] transition-all ml-1"
-              title="快捷搜索 (Ctrl + K)" aria-label="全局搜索"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--accent)] hover:border-[var(--accent)] border border-[var(--rule)] transition-all ml-1 cursor-pointer"
+              title={isMac ? "快捷搜索 (⌘K 或 /)" : "快捷搜索 (Ctrl K 或 /)"} aria-label="全局搜索"
             >
               <svg className="w-3.5 h-3.5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <span className="text-[11px] opacity-80">搜索</span>
-              <kbd className="hidden lg:inline-block text-[9px] font-mono px-1 py-0.2 bg-[var(--paper-deep)] border border-[var(--card-border)] rounded text-slate-400">⌘K</kbd>
+              <kbd className="hidden lg:inline-block text-[9px] font-mono px-1 py-0.5 bg-[var(--paper-deep)] border border-[var(--card-border)] rounded text-[var(--ink-faint)]">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
             </button>
 
-            {/* 主题切换：版式 + 明暗 */}
             <span className="ml-1 pl-3 border-l" style={{ borderColor: 'var(--rule)' }}>
               <NavThemeSwitch />
             </span>
@@ -131,96 +120,85 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* 手机端：轻量手账式悬浮快捷底栏 (Dock) */}
+      {/* 手机端顶部细条：替代右下角返回球 + 目录球，提供明确的返回、栏目标题与明暗切换 */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-40 h-12 px-3 bg-[var(--paper)] border-b border-[var(--rule)] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          {pathname !== '/' ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.history.length > 1) router.back();
+                else router.push('/');
+              }}
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[36px] -ml-1 text-[var(--ink)] hover:text-[var(--accent)] text-sm font-bold"
+              aria-label="返回上一页"
+            >
+              ←
+            </button>
+          ) : (
+            <span className="w-[3px] h-3.5 bg-[var(--accent)] shrink-0" aria-hidden="true" />
+          )}
+          <span className="text-sm font-bold text-[var(--ink)] truncate">{pathname === '/' ? siteConfig.title : currentLabel}</span>
+        </div>
+        <div className="shrink-0 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('open-global-search'))}
+            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[var(--ink-soft)] hover:text-[var(--accent)]"
+            title="搜索"
+            aria-label="全站搜索"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <NavThemeSwitch />
+        </div>
+      </div>
+
+      {/* 手机端底部快捷 Dock（去胶囊大圆角） */}
       <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 md:hidden w-[92%] max-w-sm">
-        <div className="paper-card-strong border border-[var(--card-border)] rounded-full px-3.5 py-1.5 shadow-xl flex items-center justify-between gap-1">
-          {/* 首页 */}
+        <div className="paper-card-strong border border-[var(--rule)] rounded-xl px-2 py-1 flex items-center justify-between gap-1 shadow-md">
           <Link
             href="/"
-            className={`px-3 min-h-[44px] flex items-center rounded-full text-xs font-bold transition-all ${
-              pathname === '/' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:text-[var(--accent)]'
+            className={`px-2.5 min-h-[44px] flex items-center rounded-md text-xs font-bold transition-all ${
+              pathname === '/' ? 'bg-[var(--accent)] text-white' : 'text-[var(--ink-soft)] hover:text-[var(--accent)]'
             }`}
           >
             首页
           </Link>
-
-          {/* 杂谈 */}
           <Link
             href="/chatter"
-            className={`px-3 min-h-[44px] flex items-center rounded-full text-xs font-bold transition-all ${
-              pathname.startsWith('/chatter') ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:text-[var(--accent)]'
+            className={`px-2.5 min-h-[44px] flex items-center rounded-md text-xs font-bold transition-all ${
+              pathname.startsWith('/chatter') ? 'bg-[var(--accent)] text-white' : 'text-[var(--ink-soft)] hover:text-[var(--accent)]'
             }`}
           >
             杂谈
           </Link>
-
-          {/* 说说 */}
           <Link
             href="/moments"
-            className={`px-3 min-h-[44px] flex items-center rounded-full text-xs font-bold transition-all ${
-              pathname.startsWith('/moments') ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:text-[var(--accent)]'
+            className={`px-2.5 min-h-[44px] flex items-center rounded-md text-xs font-bold transition-all ${
+              pathname.startsWith('/moments') ? 'bg-[var(--accent)] text-white' : 'text-[var(--ink-soft)] hover:text-[var(--accent)]'
             }`}
           >
             说说
           </Link>
 
-          {/* 搜索 */}
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent('open-global-search'))}
-            className="min-h-[44px] min-w-[44px] rounded-full text-slate-700 dark:text-slate-300 hover:text-[var(--accent)] transition-all flex items-center justify-center"
-            title="全站搜索"
-            aria-label="全站搜索"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </button>
-
-          {/* 罗盘转盘菜单按钮 */}
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className={`min-h-[44px] px-2.5 rounded-full text-xs font-bold flex items-center gap-1 border transition-all ${
-              isMobileMenuOpen
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                : 'bg-[var(--paper-deep)] text-[var(--accent)] border-[var(--rule)] hover:scale-105'
+            className={`min-h-[44px] min-w-[44px] px-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
+              isMobileMenuOpen ? 'bg-[var(--accent)] text-white' : 'text-[var(--ink-soft)] hover:text-[var(--accent)]'
             }`}
-            title="罗盘转盘"
-            aria-label="展开罗盘转盘"
+            title="全部栏目"
+            aria-label="展开全部栏目"
           >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <circle cx="12" cy="12" r="10" />
-              <polygon points="12 2 15 12 12 22 9 12" fill="currentColor" opacity="0.7" />
-            </svg>
-            <span className="text-[10px]">罗盘</span>
+            更多
           </button>
         </div>
       </div>
 
-      {/* 手机端：可拖拽吸附的右侧触发球 */}
+      {/* 手机端：居中展开的日晷复古罗盘转轴（由底部「更多」按钮打开，去掉重复的右侧拖拽悬浮球） */}
       <div className="md:hidden">
-        <motion.button
-          drag="y"
-          dragConstraints={constraints}
-          dragElastic={0.1}
-          dragMomentum={false}
-          style={{ y: dragY }}
-          onClick={() => {
-            if (Math.abs(dragY.getVelocity()) < 10) {
-              setIsMobileMenuOpen(true);
-            }
-          }}
-          className={`fixed top-1/2 right-0 -translate-y-1/2 w-10 h-24 bg-[var(--accent)] rounded-l-full shadow-md z-[55] flex items-center justify-center transition-all duration-500 border-y border-l border-[var(--card-border)] touch-none ${isMobileMenuOpen ? 'translate-x-full opacity-0 pointer-events-none' : 'translate-x-0 opacity-100'}`}
-          title="展开罗盘"
-          aria-label="展开罗盘"
-        >
-          <div className="flex flex-col gap-1.5 items-center justify-center mr-1">
-            <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-            <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-            <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-          </div>
-        </motion.button>
-
-        {/* 2. 居中展开的日晷复古罗盘转轴 */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <>
@@ -246,15 +224,13 @@ export default function Navbar() {
                   className="w-full h-full rounded-full border-2 border-[var(--rule)] paper-card-strong shadow-2xl pointer-events-auto relative cursor-grab active:cursor-grabbing"
                 >
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[var(--paper-deep)] border-2 border-[var(--rule)] flex items-center justify-center shadow-inner z-10">
-                    <button onClick={() => setIsMobileMenuOpen(false)} className="w-12 h-12 rounded-full bg-[var(--accent)] flex items-center justify-center text-white font-black shadow-lg hover:rotate-90 transition-all duration-300 active:scale-95" aria-label="关闭罗盘">
+                    <button onClick={() => setIsMobileMenuOpen(false)} className="w-12 h-12 rounded-full bg-[var(--accent)] flex items-center justify-center text-white font-black shadow-lg hover:rotate-90 transition-all duration-300 active:scale-95 cursor-pointer" aria-label="关闭罗盘">
                       ✕
                     </button>
                   </div>
 
-                  {/* 手机端轮盘渲染：使用过滤后的 mobileNavLinks */}
                   {mobileNavLinks.map((link, index) => {
                     const isActive = pathname === link.href || pathname === `${link.href}/`;
-                    // 角度计算也会基于过滤后的长度，保证图标自动均匀排布！
                     const angle = index * (360 / mobileNavLinks.length);
 
                     return (
@@ -270,7 +246,7 @@ export default function Navbar() {
                             href={link.href}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={`flex items-center justify-center w-full h-full rounded-full transition-all duration-300 ${
-                              isActive 
+                              isActive
                                 ? 'bg-[var(--accent)] text-white shadow-md scale-110'
                                 : 'paper-card-strong text-[var(--ink)] shadow-md hover:scale-110 border border-[var(--card-border)]'
                             }`}

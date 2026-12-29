@@ -51,7 +51,7 @@
 - 要么（如「全站背景轮播」开关）**直接调 API 立即生效**，不要只 `pushToQueue` 传个 value 就完了——那会产生"假消息"。
 
 **B. 直接 API 模式（不经队列，立即生效）**
-- `bgEnabled` 开关：`POST /api/config/update`（见 `BackgroundSection.tsx`）。
+- `bgEnabled` 开关：`POST /api/config/update`（见 `BackgroundSection.tsx`；默认 `false` 纯色宣纸背景，开启背景轮播时展示卡片需注意文字对比度）。
 - 图库配置（现只含 Cloudflare R2 配置）：`POST /api/r2/update`，读 `GET /api/r2/get`，测连通 `POST /api/r2/test`。
 - 模型设置：`POST /api/model/update`（见 `ModelSection.tsx`）。
 - 仓库路径（`blogPath`）：`POST /api/deploy/config`，校验用 `POST /api/deploy/check-path`。
@@ -119,7 +119,7 @@
 ## 13. Git 与提交
 
 - **日常开发与代码提交全部在 `origin`（`meayu-lomie/XinghuisamaBlogs`）**：本地 `main` 跟踪 `origin/main`，功能分支也从 `origin/main` 拉。
-- **部署仓 `meayu-blog`（`shirakawaaya/meayu-blog`）只由「推送到 GitHub」发布内容**：`POST /api/git/publish`（`cms_core/api/git_publish.py`）只 `git add` / `commit` `XHBlogs/` 子目录（提交信息形如 `blog: 发布管理端内容改动（YYYY-MM-DD HH:MM）`），然后 `git push meayu-blog main`（强制 HTTP/1.1 + 代理 `127.0.0.1:7890`）。管理端代码改动不要靠这个按钮带上部署仓。
+- **部署仓 `meayu-blog`（`shirakawaaya/meayu-blog`）只由「推送到 GitHub」发布内容**：`POST /api/git/publish`（`cms_core/api/git_publish.py`）以远端 `meayu-blog/main` 最新提交为父提交，用临时 `GIT_INDEX_FILE` + plumbing（`read-tree`/`write-tree`/`commit-tree`）只把本地 `XHBlogs/` 子树拼成新提交（message 形如 `blog: 发布管理端内容改动（YYYY-MM-DD HH:MM）`），再推送 `<sha>:refs/heads/main`（强制 HTTP/1.1 + 代理 `127.0.0.1:7890`）。不改动本地分支、不碰暂存区，也不把本地管理端改动或分叉历史带上部署仓。
 - 未经用户明确要求，不要主动 commit 或 push；commit message 用**中文**（代码提交按 `feat:` / `fix:` / `refactor:` / `chore:` 前缀），**禁止** AI 署名 / `Co-Authored-By`。
 - 提交前确认只含目标文件；不要提交密钥与本机配置（见第 14 节）。
 

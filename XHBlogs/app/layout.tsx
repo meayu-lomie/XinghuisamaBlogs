@@ -10,7 +10,6 @@ import BackgroundSlideshow from "../components/BackgroundSlideshow";
 import Footer from "../components/Footer";
 import BackToTop from "../components/BackToTop";
 import { siteConfig } from "../siteConfig";
-import MobileBackButton from '../components/MobileBackButton';
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -70,7 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           }}
         />
       </head>
-      <body className="w-screen overflow-x-hidden min-h-full flex flex-col relative font-serif">
+      <body className="w-screen overflow-x-hidden min-h-full flex flex-col relative">
         {/* 全站背景轮播（在【视觉背景配置】里开关控制） */}
         {siteConfig.bgEnabled && siteConfig.bgImages?.length > 0 && (
           <BackgroundSlideshow images={siteConfig.bgImages} />
@@ -88,10 +87,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
               <Footer />
               <BackToTop />
-
-              <div className="md:hidden block">
-                <MobileBackButton />
-              </div>
             </div>
         </ThemeProvider>
       </body>

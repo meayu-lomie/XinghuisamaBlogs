@@ -27,7 +27,7 @@ export async function GET() {
           date: data.date || '',
           tags: Array.isArray(data.tags) ? data.tags : [],
           // 全字段拼接，供全局搜索按正文匹配（与页内 search bar 口径一致）
-          searchText: [data.title, data.description, plain, (Array.isArray(data.tags) ? data.tags : []).join(' ')].filter(Boolean).join(' ').toLowerCase(),
+          searchText: [data.title, data.description, plain, (Array.isArray(data.tags) ? data.tags : []).join(' ')].filter(Boolean).join(' '),
         });
       });
     }

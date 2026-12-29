@@ -11,6 +11,7 @@ type Chatter = {
   tags: string[];
   mood?: string;
   cover?: string;
+  description?: string;
   content: string;
 };
 
@@ -53,7 +54,7 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
             <h1 className="text-3xl md:text-5xl font-black text-[var(--ink)] tracking-tighter leading-none">
               {siteConfig.chatterTitle || "杂谈"}
             </h1>
-            <p className="text-xs md:text-base text-[var(--ink-soft)] font-medium italic opacity-80 mt-2 md:mt-3">
+            <p className="text-xs md:text-base text-[var(--ink-soft)] font-normal mt-2 md:mt-3">
               “ {siteConfig.chatterDescription || "日常记录"} ” · 共 {chatters.length} 篇
             </p>
           </div>
@@ -136,8 +137,8 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
                 {/* 核心修改 5：内部 padding 极致压缩 p-3 md:p-7 */}
                 <div className="p-3 md:p-7">
                   <div className="flex items-center justify-between mb-2 md:mb-4">
-                    <div className="text-[8px] md:text-[10px] font-black text-[var(--accent)] uppercase tracking-wider md:tracking-[0.2em] bg-[color-mix(in_oklab,var(--accent)_7%,transparent)] px-1.5 py-0.5 md:px-3 md:py-1 rounded-md md:rounded-lg border border-[var(--accent-soft)]">
-                      {chatter.date}
+                    <div className="text-xs font-mono font-medium text-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_7%,transparent)] px-2 py-0.5 rounded-md border border-[var(--accent-soft)]">
+                      {chatter.date.split(' ')[0]}
                     </div>
                     {/* 心情展示 - 无封面版 */}
                     {!chatter.cover && chatter.mood && (
@@ -153,9 +154,9 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
                   )}
 
                   {/* 核心修改 7：正文压缩，限制行数 */}
-                  <div className="text-[10px] md:text-sm text-slate-600 dark:text-slate-300 leading-snug md:leading-relaxed line-clamp-4 md:line-clamp-5 opacity-90 font-medium italic">
-                    {chatter.content}
-                  </div>
+                  <p className="text-xs md:text-sm text-[var(--ink-soft)] leading-relaxed line-clamp-3 md:line-clamp-4 font-normal not-italic">
+                    {chatter.description}
+                  </p>
 
                   {/* 核心修改 8：底部标签微缩 */}
                   {chatter.tags && chatter.tags.length > 0 && (

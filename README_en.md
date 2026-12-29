@@ -2,7 +2,7 @@
 
 A paper-textured personal blog system: a single Xuan-paper theme (`.theme-xuan`) in light and dark modes, a navy/cyan-blue accent, and paper cards layered over a site-wide background slideshow. This is a personalized fork of [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs), consisting of a blog frontend (`XHBlogs/`) and a local management console (`my-blog-manager/`). It supports TipTap rich text + Markdown dual-mode writing, AI polishing and summaries, draft management, and publishing via GitHub push with remote VM auto-build.
 
-Live site: [https://meayu.ipv64.net](https://meayu.ipv64.net)
+Live site: [https://meayu.dpdns.org](https://meayu.dpdns.org) (protected by Cloudflare Access, private for now)
 
 [![English](https://img.shields.io/badge/Language-English-blue.svg)](README_en.md)
 [![中文](https://img.shields.io/badge/语言-中文-red.svg)](README.md)
@@ -79,9 +79,9 @@ Workflow:
 1. **Code changes**: commit and push to `origin` (`meayu-lomie/XinghuisamaBlogs`). The console's "推送到 GitHub" button does **not** push code changes to the deployment repo; push non-`XHBlogs/` changes to `meayu-blog` manually if needed.
 2. **Content publishing** (chatters, moments, albums, projects, site config):
    - Click "保存到博客" in the console to write changes into local `XHBlogs/`.
-   - Click "推送到 GitHub" (`POST /api/git/publish`, `my-blog-manager/cms_core/api/git_publish.py`): it stages and commits **only the `XHBlogs/` subdirectory** (message `blog: 发布管理端内容改动（YYYY-MM-DD HH:MM）`) and runs `git push meayu-blog main` over HTTP/1.1 through proxy `127.0.0.1:7890`.
+   - Click "推送到 GitHub" (`POST /api/git/publish`, `my-blog-manager/cms_core/api/git_publish.py`): it builds a new commit on top of remote `meayu-blog/main` using a temporary Git index and plumbing commands, replacing **only the `XHBlogs/` subtree** (without touching local branches or the staging area) and pushes it to `meayu-blog/main` over HTTP/1.1 through proxy `127.0.0.1:7890`.
    - The remote VM polls `meayu-blog/main` and rebuilds automatically.
-3. **Domain & icon**: set `siteUrl` in both `siteConfig.ts` files (currently `https://meayu.ipv64.net`). The site icon uses `faviconUrl` first, falling back to local `/favicon.ico` and `/favicon.png`.
+3. **Domain & icon**: set `siteUrl` in both `siteConfig.ts` files (currently `https://meayu.dpdns.org`). The site icon uses `faviconUrl` first, falling back to local `/favicon.ico` and `/favicon.png`.
 
 ## Configuration Notes
 
