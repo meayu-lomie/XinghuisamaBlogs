@@ -1,6 +1,8 @@
 # Meayu の 拾光集
 
-A paper-textured personal blog system: Xuan-paper / Journal layouts × light/dark, indigo-blue accent, paper cards layered over a site-wide background slideshow. This is a personalized fork of [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs), with a frontend (`XHBlogs/`) and a local management console (`my-blog-manager/`) supporting rich-text writing, AI polishing & summarizing, and draft management.
+A paper-textured personal blog system: a single Xuan-paper theme (`.theme-xuan`) in light and dark modes, a navy/cyan-blue accent, and paper cards layered over a site-wide background slideshow. This is a personalized fork of [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs), consisting of a blog frontend (`XHBlogs/`) and a local management console (`my-blog-manager/`). It supports TipTap rich text + Markdown dual-mode writing, AI polishing and summaries, draft management, and publishing via GitHub push with remote VM auto-build.
+
+Live site: [https://meayu.ipv64.net](https://meayu.ipv64.net)
 
 [![English](https://img.shields.io/badge/Language-English-blue.svg)](README_en.md)
 [![中文](https://img.shields.io/badge/语言-中文-red.svg)](README.md)
@@ -9,64 +11,88 @@ A paper-textured personal blog system: Xuan-paper / Journal layouts × light/dar
 
 ## Content Model
 
-Only two content types, with fixed names:
+Only two content types exist, with fixed names:
 
 | Type | Location | Notes |
 |---|---|---|
-| Chatter (杂谈) | `XHBlogs/chatters/*.md` | Long-form posts; frontmatter: `title / date / tags / mood / cover / description / summary`; supports drafts |
-| Moments (说说) | `XHBlogs/moments/*.md` | Short updates; frontmatter: `date / location / images`; published instantly |
+| Chatter (杂谈) | `XHBlogs/chatters/*.md` | Long-form posts; frontmatter `title / date / tags / mood / cover / description / summary` (plus `private` for private posts); supports drafts in `my-blog-manager/manager_data/drafts/` |
+| Moments (说说) | `XHBlogs/moments/*.md` | Short updates; frontmatter `date / location / images`; published directly from a modal with no draft mechanism |
 
-**Single source of truth = the `XHBlogs/` directory**: the FastAPI backend reads and writes the blog directory directly (`cms_core/paths.py`). There is no "sync" step — what the console shows is what the blog serves.
+**Single source of truth = the `XHBlogs/` directory**:
+
+- The FastAPI backend (`cms_core/paths.py`, `get_blog_root()`) and the console's Next.js server components (`lib/blog-paths.ts`, `getBlogRoot()` / `getBlogDir()`) read and write the blog directory directly. There is no sync step.
+- The blog directory path comes from `blogPath` in `my-blog-manager/data/deploy_config.json` (configured under Settings → 项目仓库设置; gitignored).
+- Albums and projects follow the same rule: the source of truth is `XHBlogs/data/albums.ts` and `XHBlogs/data/projects.ts`; the same-named files under `my-blog-manager/data/` only hold type definitions.
+- The legacy `post` type, music, comments, friend links, and dual-track sync have been completely removed.
 
 ## Features
 
-**Frontend (XHBlogs, Next.js 16 + Tailwind v4)**
+**Frontend (XHBlogs, Next.js 16 + Tailwind CSS v4)**
 
-- Paper theme: Xuan-paper (`.theme-xuan`) / Journal (`.theme-journal`) × light/dark; site-wide palette remapping (accents → indigo blue, text → ink tones); `paper-card` utility at 92% paper translucency
-- Home: profile card, latest-moments carousel, photo-wall banner, chatter carousel, site-wide search (chatter + moments)
-- Chatter detail: reading time & word count, table of contents, code copy button, prev/next navigation, clickable tag badges, AI summary card, giscus comments
-- Page transitions: View Transitions API (250ms, shared cover/avatar elements, graceful fallback)
-- Tag aggregation pages, timeline, photo wall (lightbox), projects, about page
-- Infrastructure: RSS (`/feed.xml`), sitemap, robots, OpenGraph metadata
+- Paper theme: Xuan-paper (`.theme-xuan`) only, light and dark modes; `indigo` / `purple` / `pink` palettes are all remapped to `--accent` (`#2e4e7e` light, `#7d9bc7` dark) and text to ink tones; `paper-card` translucent cards sit above the background.
+- Home: profile card, latest moments carousel, photo-wall banner, chatter carousel, site-wide search (chatters + moments, `/api/search`).
+- Chatter detail: reading time & word count, table of contents, code copy button, prev/next navigation, clickable tag badges, AI summary card (no comments).
+- Page transitions: View Transitions (graceful fallback on unsupported browsers).
+- Pages: tags (`/tags`, `/tags/[tag]`), timeline (`/timeline`), chatters (`/chatter`, `/chatter/[slug]`), moments (`/moments`), photo wall (`/photowall`, lightbox), projects (`/projects`), about (`/about`).
+- Infrastructure: RSS (`/feed.xml`), sitemap, robots, OpenGraph metadata; footer copyright year range derived from `buildDate` plus optional `icpConfig`.
 
 **Console (my-blog-manager, Next.js + FastAPI)**
 
-- Chatter editor (TipTap rich text, AI polishing with preview & confirm), drafts (chatter only), instant moments publishing
-- Settings: profile, background (site-wide slideshow toggle), gallery, comments, model, repository
-- AI: polishing & summarizing share one model config (`data/model_config.json`, OpenAI-compatible / Gemini-native, keys never leave the server); an ~80-word summary is generated on publish and cached into frontmatter
-- Images: stored locally under `XHBlogs/public/images/`, auto-compressed on upload (max edge 2000px + JPEG 85; PNG transparency preserved)
-- Deploy helper: repository settings → push source to GitHub → Vercel auto-builds (`cms_core/api/deploy.py`)
+- Top navigation: `写杂谈 / 草稿箱 / 杂谈 / 说说 / 时间线 / 照片墙 / 项目 / 关于 / 设置` (`/` redirects to `/editor`).
+- Editor: TipTap 3 rich text + Markdown source mode, Markdown paste-to-rich-text conversion, image upload & picbed tools, `type=about` for editing the about page.
+- Drafts & publishing: drafts for chatters only; moments publish directly from a modal. The "保存到博客" action writes queued changes to local `XHBlogs/` files, separate from remote publishing.
+- AI: polishing in the editor and moments composer (`POST /api/polish`, preview-then-apply/discard, never overwrites directly); each chatter publish generates an <=80-character Chinese summary into frontmatter `summary` (skipped on missing config or API failure without blocking publishing).
+- Settings (5 tabs):
+  - Profile (`ProfileSection`): site title, nav segments, favicon URL, avatar, author & bio, social links, ICP info (queue mode).
+  - Background (`BackgroundSection`): slideshow toggle (immediate API call) and background image list (queue mode).
+  - Gallery (`GallerySection`): Cloudflare R2 settings, save, and connection test (`/api/r2/*`, immediate, not via queue).
+  - Model (`ModelSection`): OpenAI-compatible / Gemini-native protocol, base URL, model ID, API key, dual polish prompts, and test (`/api/model/*`, immediate).
+  - Repository (`RepoSection`): local `blogPath` only (`/api/deploy/check-path` and `/api/deploy/config`).
 
 ## Quick Start
 
-Requirements: Node.js 18+, npm, Python 3.10+, Git.
+Requirements: Node.js **>= 20.9.0** (required by Next.js 16.2), npm, Python 3.10+ (Pillow is optional for image compression and falls back to uncompressed uploads), Git.
 
-1. **Blog frontend**: run `XHBlogs/启动博客前端.bat` (`npm run dev` → http://localhost:3000)
-2. **Console**: run `my-blog-manager/启动管理端.bat` (`python launcher.py`; frontend & FastAPI ports are generated in pairs)
-3. **First run**: set the local path of `XHBlogs` in the console under repository settings
+1. **Install dependencies** (first run or after pulling):
+   ```bash
+   cd XHBlogs && npm install
+   cd ../my-blog-manager && npm install
+   ```
+2. **Blog frontend**: run `XHBlogs/启动博客前端.bat` (`npm run dev` → http://localhost:3000).
+3. **Console**: run `my-blog-manager/启动管理端.bat` (`python launcher.py`; frontend and FastAPI ports are generated in pairs and written, with the local token, to `public/backend_config.json`). The console UI opened via the launcher automatically attaches `X-Local-Token`; when running the backend directly without `BLOG_LOCAL_TOKEN`, token checks are disabled.
 
-> Notes: restart the console after editing `cms_core/*.py` (uvicorn has no hot reload); Next 16 allows only one dev server per directory.
+> Notes:
+> - After editing `my-blog-manager/cms_core/*.py`, restart the entire launcher (uvicorn has no hot reload, and frontend/backend ports are paired).
+> - Next 16 allows only one dev server per directory.
 
-## Deployment
+## Deployment & Publishing
 
-Vercel is recommended (first-class Next.js support):
+Two GitHub remotes with separate responsibilities:
 
-1. Create a private GitHub repo for the `XHBlogs` source (the console can initialize and push it via repository settings; a Deploy Key with write access is required)
-2. Import the repo on Vercel with the Next.js preset and deploy
-3. Trigger redeploys from the console's source-sync action; bind custom domains in Vercel's Domains tab
-4. Update `siteUrl` in both `siteConfig.ts` files with your final domain (used by RSS / sitemap)
+| Remote | Repository | Role |
+|---|---|---|
+| `origin` | `meayu-lomie/XinghuisamaBlogs` | **Source & daily development repo**. Local `main` tracks `origin/main`. All code and doc changes are committed and pushed here. |
+| `meayu-blog` | `shirakawaaya/meayu-blog` | **Deployment repo**. A remote VM polls its `main` branch and auto-builds the site. |
+
+Workflow:
+
+1. **Code changes**: commit and push to `origin` (`meayu-lomie/XinghuisamaBlogs`). The console's "推送到 GitHub" button does **not** push code changes to the deployment repo; push non-`XHBlogs/` changes to `meayu-blog` manually if needed.
+2. **Content publishing** (chatters, moments, albums, projects, site config):
+   - Click "保存到博客" in the console to write changes into local `XHBlogs/`.
+   - Click "推送到 GitHub" (`POST /api/git/publish`, `my-blog-manager/cms_core/api/git_publish.py`): it stages and commits **only the `XHBlogs/` subdirectory** (message `blog: 发布管理端内容改动（YYYY-MM-DD HH:MM）`) and runs `git push meayu-blog main` over HTTP/1.1 through proxy `127.0.0.1:7890`.
+   - The remote VM polls `meayu-blog/main` and rebuilds automatically.
+3. **Domain & icon**: set `siteUrl` in both `siteConfig.ts` files (currently `https://meayu.ipv64.net`). The site icon uses `faviconUrl` first, falling back to local `/favicon.ico` and `/favicon.png`.
 
 ## Configuration Notes
 
-- **Site config**: `siteConfig.ts` exists in both projects; adding a root field requires four synchronized places (both siteConfigs + the `cms_core/api/config.py` whitelist + settings formData) — see [AGENTS.md](AGENTS.md)
-- **Model config**: `my-blog-manager/data/model_config.json` (contains API keys; gitignored)
-- **Comments**: giscus (GitHub Discussions), configured via `giscusConfig` in siteConfig
-- **Images**: local only (`public/images/`), referenced as `/images/xxx.png`; no external CDN dependencies
+- **Site config**: `siteConfig.ts` exists in both projects. Adding a root field requires four synchronized places: both `siteConfig.ts` files, `VALID_ROOT_KEYS` in `cms_core/api/config.py`, and the settings `formData` initialization. See [AGENTS.md](AGENTS.md).
+- **Security**: model API keys live only in `my-blog-manager/data/model_config.json`; R2 keys live only in `my-blog-manager/data/r2_config.json` (both gitignored and masked in responses, never written to `siteConfig.ts`). Backend APIs verify `X-Local-Token` and reject non-local `Origin` headers.
+- **Images**: new uploads go to Cloudflare R2 when enabled in Gallery settings, otherwise fall back to local `XHBlogs/public/images/` (`GET /api/picbed/storage` is authoritative). Non-animated images are compressed before upload (max edge 2000px, JPEG quality 85; transparent PNGs stay PNG; GIFs are untouched). No jsDelivr or third-party CDNs other than R2.
 
 ## Key Differences from Upstream
 
-- Removed: post type, music player, AI cat assistant, effect components (sakura/snow/fireflies), friend links, level system, dual-track sync
-- Added: paper theme system, AI polishing & summaries, tag pages, RSS/sitemap, view transitions, background slideshow, reading stats, direct-write architecture
+- **Removed**: `post` type, Journal dual-layout theme, giscus comments, site running-days counter, music player, AI cat assistant, decorative effect components, friend links, toolbox, level system, dual-track sync, Lsky picbed, Vercel / Deploy Key deployment helper
+- **Added & reworked**: Xuan-paper theme with navy accent, preview-first AI polishing and publish summaries, tag pages, RSS / sitemap / OpenGraph, View Transitions, background slideshow, Markdown sanitization and local-token auth, Cloudflare R2 uploads, direct-write architecture, and separation of local write ("保存到博客") from remote publish ("推送到 GitHub")
 
 ## License
 

@@ -63,8 +63,7 @@ function EditorContent() {
     setCurrentDocId(urlId);
   }, [urlType, urlId]);
 
-  const [historyPostTags, setHistoryPostTags] = useState<string[]>([]);
-  const [historyChatterTags, setHistoryChatterTags] = useState<string[]>([]);
+  const [historyTags, setHistoryTags] = useState<string[]>([]);
   const [isLoadingTags, setIsLoadingTags] = useState(true);
   const historyMoods = ['开心', '疲惫', '平静', '激动', 'Emo'];
 
@@ -214,8 +213,7 @@ function EditorContent() {
         const res = await fetch(`http://127.0.0.1:${config.api_port}/api/drafts/all_tags`);
         const data = await res.json();
         if (data.success) {
-          setHistoryPostTags(data.postTags || []);
-          setHistoryChatterTags(data.chatterTags || []);
+          setHistoryTags(data.chatterTags || []);
         }
       } catch (err) {
         console.error(err);
@@ -704,9 +702,9 @@ function EditorContent() {
                 className="w-[360px] shrink-0 paper-card rounded-2xl border border-[var(--card-border)] flex flex-col overflow-hidden min-[1400px]:min-h-0"
               >
             <MetaMatrix
-              type={docType as 'post' | 'chatter' | 'about'} tags={tags} setTags={setTags} cover={cover} setCover={setCover} summary={summary} setSummary={setSummary} mood={mood} setMood={setMood}
+              type={docType as 'chatter' | 'about'} tags={tags} setTags={setTags} cover={cover} setCover={setCover} summary={summary} setSummary={setSummary} mood={mood} setMood={setMood}
               isPrivate={isPrivate} setIsPrivate={(val) => { setIsPrivate(val); setHasUnsavedChanges(true); }}
-              allHistoryPostTags={historyPostTags} allHistoryChatterTags={historyChatterTags} isLoadingTags={isLoadingTags}
+              historyTags={historyTags} isLoadingTags={isLoadingTags}
               allHistoryMoods={historyMoods} onSave={(isPublish) => handleSave(isPublish, false)} isSaving={isSaving} lastSaved={lastSaved} onOpenImageTool={() => { setImgToolTarget('cover'); setIsImgToolOpen(true); }}
                 />
               </motion.aside>

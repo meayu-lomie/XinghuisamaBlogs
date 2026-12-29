@@ -5,14 +5,13 @@ import { ImageIcon, Tag, FileText, X, Clock, CloudUpload, Smile, Save, Send, Loc
 import type { LucideIcon } from 'lucide-react';
 
 interface Props {
-  type: 'post' | 'chatter' | 'about';
+  type: 'chatter' | 'about';
   tags: string[]; setTags: React.Dispatch<React.SetStateAction<string[]>>;
   cover: string; setCover: (val: string) => void;
   summary: string; setSummary: (val: string) => void;
   mood?: string; setMood?: (val: string) => void;
   isPrivate?: boolean; setIsPrivate?: (val: boolean) => void;
-  allHistoryPostTags: string[];
-  allHistoryChatterTags: string[];
+  historyTags: string[];
   isLoadingTags: boolean;
   allHistoryMoods: string[];
   onSave: (isPublish: boolean) => void;
@@ -32,10 +31,9 @@ const Label = ({ icon: Icon, text, color }: { icon: LucideIcon; text: string; co
 export default function MetaMatrix({
   type, tags, setTags, cover, setCover, summary, setSummary, mood, setMood,
   isPrivate = false, setIsPrivate,
-  allHistoryPostTags, allHistoryChatterTags, isLoadingTags, allHistoryMoods, onSave, isSaving, lastSaved, onOpenImageTool
+  historyTags, isLoadingTags, allHistoryMoods, onSave, isSaving, lastSaved, onOpenImageTool
 }: Props) {
   const [tagInput, setTagInput] = useState('');
-  const currentHistoryTags = type === 'chatter' ? allHistoryChatterTags : allHistoryPostTags;
 
   const handleAddTag = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && tagInput.trim() !== '') {
@@ -96,8 +94,8 @@ export default function MetaMatrix({
             <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scrollbar">
               {isLoadingTags ? (
                 <span className="text-[10px] text-slate-400 animate-pulse italic">扫描历史标签中…</span>
-              ) : currentHistoryTags.length > 0 ? (
-                currentHistoryTags.map(t => (
+              ) : historyTags.length > 0 ? (
+                historyTags.map(t => (
                   <button
                     key={t} disabled={tags.includes(t)} onClick={() => setTags([...tags, t])}
                     className={`px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all ${

@@ -26,10 +26,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: siteConfig.title,
   description: siteConfig.bio,
-  // favicon 用本地小图（1KB 级），不再让首屏去拉 R2 的 1.26MB 原图
+  // favicon 优先读 siteConfig.faviconUrl（设置页「网站图标」写入的就是它），留空时回落本地文件
   icons: {
-    icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/favicon.png', type: 'image/png' }],
-    apple: '/favicon.png',
+    icon: [{ url: siteConfig.faviconUrl || '/favicon.ico', sizes: 'any' }],
+    apple: siteConfig.faviconUrl || '/favicon.png',
   },
   // RSS 自动发现：订阅器与浏览器据此自行找到订阅源，
   // 不必在导航栏摆一个点开只会显示 XML 源码的图标。

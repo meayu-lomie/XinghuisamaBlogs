@@ -17,13 +17,9 @@ async def get_deploy_config():
                 return json.load(f)
         except:
             pass
-    # 默认返回双轨结构
+    # 部署已改为推送 meayu-blog 后 VM 轮询构建，这里只维护本地博客目录路径
     return {
-        "blogPath": "",
-        "staticRepoUrl": "",
-        "staticBranch": "gh-pages",
-        "sourceRepoUrl": "",
-        "sourceBranch": "main"
+        "blogPath": ""
     }
 
 
@@ -65,5 +61,3 @@ async def check_blog_path(request: Request):
         return {"success": True, "message": "路径校验通过，目录结构完整"}
     except Exception as e:
         return {"success": False, "message": f"校验异常: {str(e)}"}
-
-# 根据 type 动态获取/生成不同的 SSH 密钥，并自动配置路由

@@ -1,7 +1,8 @@
 # 星辉拾光集 · 项目规则（AGENTS.md）
 
-> 仓库：`meayu-lomie/XinghuisamaBlogs`（fork 自 heiehiehi/XinghuisamaBlogs）。
-> 两个子目录各有 Next.js 自动生成的 `AGENTS.md`（Next 版本提示），**不要修改它们**；本文件是仓库根的项目规则总纲，二者都要读。
+> 主仓库（源码与日常开发，远端 `origin`）：`meayu-lomie/XinghuisamaBlogs`（fork 自 `heiehiehi/XinghuisamaBlogs`）。
+> 部署仓库（远端 `meayu-blog`）：`shirakawaaya/meayu-blog`。本地 `main` 跟踪 `origin/main`；内容发布时通过管理端「推送到 GitHub」把 `XHBlogs/` 子目录推到 `meayu-blog/main`，由远端 VM 轮询自动构建上线。
+> 两个子目录各有 Next.js 自动生成的 `AGENTS.md`（Next 版本提示），**不要修改它们**；本文件是仓库根的项目规则总纲。
 
 ## 1. 仓库结构
 
@@ -16,14 +17,16 @@
 - **只有两种内容类型**：`杂谈`（`XHBlogs/chatters/`）和 `说说`（`XHBlogs/moments/`）。
 - **`文章`（post）类型已彻底删除**，不要恢复：不要重建 `/posts` 路由、不要恢复 `post` 类型、不要恢复 `LatestPostsCarousel`。
 - **名称固定**「杂谈」「说说」，不要再改（曾用备选：随笔 / 动态）。
-- **内容唯一真相源 = `XHBlogs/` 目录**。后端通过 `cms_core/paths.py` 的 `get_blog_root()` / `getBlogDir()` 直接读写博客目录。**没有同步环节**（同步架构已删除，不要重建）。
+- **内容唯一真相源 = `XHBlogs/` 目录**。后端（Python `cms_core/paths.py` 的 `get_blog_root()`、管理端 Next 服务端组件 `lib/blog-paths.ts` 的 `getBlogRoot()` / `getBlogDir()`）直接读写博客目录，路径取自 `my-blog-manager/data/deploy_config.json` 的 `blogPath`（本机已配为本仓 `XHBlogs`）。**没有同步环节**（同步架构已删除，不要重建）。
+- 相册与项目数据同理：真相源是 `XHBlogs/data/albums.ts` 与 `XHBlogs/data/projects.ts`；`my-blog-manager/data/` 下同名文件只放类型定义，不是数据副本。
 - **草稿**：只有「杂谈」有草稿（存 `my-blog-manager/manager_data/drafts`）。**说说没有草稿机制**（说说页弹窗发布即落盘，别给说说加草稿，除非用户明确要求）。
 
 ## 3. 后台导航（管理端）
 
-`写杂谈 / 草稿箱 / 时间线 / 说说 / 杂谈 / 照片墙 / 项目 / 关于 / 设置`
+`写杂谈 / 草稿箱 / 杂谈 / 说说 / 时间线 / 照片墙 / 项目 / 关于 / 设置`
 
-- 「写杂谈」→ `/editor`（编辑器默认 `type=chatter`）。
+- 管理端首页 `/` 直接重定向到 `/editor`。
+- 「写杂谈」→ `/editor`（编辑器默认 `type=chatter`，也支持 `type=about` 编辑关于页）。
 - 「关于」→ 管理端展示页（读博客目录 `app/about/about.md`）＋「编辑关于页」入口。
 
 ## 4. 主题与样式
@@ -40,15 +43,18 @@
 
 两种模式：
 
-**A. 队列模式（siteConfig 类：个人名片 / 视觉背景 / 图库 / 评论）**
-`handleUpdate` 改 `formData` → 点「暂存」按钮 `pushToQueue` → Navbar「写入博客」→ `POST /api/config/update { updates: payload }` → **同时写两份 siteConfig.ts**（管理端＋博客前端）。
+**A. 队列模式（siteConfig 类：个人名片 ProfileSection、视觉背景图列表 BackgroundSection）**
+`handleUpdate` 改 `formData` → 点「暂存」按钮 `pushToQueue` → Navbar「保存到博客」→ `POST /api/config/update { updates: payload }` → **同时写两份 siteConfig.ts**（管理端＋博客前端）。
 
 ⚠️ **`pushToQueue` 的 payload 是整个 `formData` 快照**；它接收的 `key`/`value` 参数在 Navbar 的 `CONFIG` 分支**被忽略**。所以：
 - 开关类控件要么先 `handleUpdate` 再让用户点「暂存」；
 - 要么（如「全站背景轮播」开关）**直接调 API 立即生效**，不要只 `pushToQueue` 传个 value 就完了——那会产生"假消息"。
 
-**B. 直接 API 模式（模型设置、`bgEnabled` 开关等）**
-直接 `POST http://127.0.0.1:<api_port>/api/config/update`，立即生效。
+**B. 直接 API 模式（不经队列，立即生效）**
+- `bgEnabled` 开关：`POST /api/config/update`（见 `BackgroundSection.tsx`）。
+- 图库配置（现只含 Cloudflare R2 配置）：`POST /api/r2/update`，读 `GET /api/r2/get`，测连通 `POST /api/r2/test`。
+- 模型设置：`POST /api/model/update`（见 `ModelSection.tsx`）。
+- 仓库路径（`blogPath`）：`POST /api/deploy/config`，校验用 `POST /api/deploy/check-path`。
 
 **新增 siteConfig 根字段必须同时做四件事**（漏一件就写不进去）：
 1. 加进 `XHBlogs/siteConfig.ts`
@@ -66,6 +72,9 @@
 
 ## 7. 已删除、不要恢复
 
+- 手账版式：`.theme-journal`、版式切换 UI、双主题切换按钮
+- giscus 评论：组件、`giscusConfig` 字段、`@giscus/react` 依赖（2026-12-29 已从两个 `package.json` 卸载）
+- Vercel / Deploy Key 部署助手与 Lsky 图床（见第 8 节）
 - 音乐链路：`MusicPlayer` / `MusicProvider` / `CloudPlayer` / `LyricBar` / `SidebarLyric` / `app/api/music`
 - 小猫 AI：`app/api/chat`（两个子项目）、`app/api/test`、`app/api/weather`
 - 特效组件：`BackgroundEffects`、`BackgroundSlider`、`Sakura`、`Fireflies`、`GlobalSnow`、`ClickEffect`、`SplashScreen`、`SiteDashboard`、`ThemeToggleBlock`、`WeatherWidget`、`WindyGrass`、`DanmakuBackground`、`CyberCat`、`LabComments`、`GlobalToolbox`
@@ -109,8 +118,10 @@
 
 ## 13. Git 与提交
 
-- commit message 用**中文**；**禁止** AI 署名 / `Co-Authored-By`。
-- 提交前确认只含目标文件。
+- **日常开发与代码提交全部在 `origin`（`meayu-lomie/XinghuisamaBlogs`）**：本地 `main` 跟踪 `origin/main`，功能分支也从 `origin/main` 拉。
+- **部署仓 `meayu-blog`（`shirakawaaya/meayu-blog`）只由「推送到 GitHub」发布内容**：`POST /api/git/publish`（`cms_core/api/git_publish.py`）只 `git add` / `commit` `XHBlogs/` 子目录（提交信息形如 `blog: 发布管理端内容改动（YYYY-MM-DD HH:MM）`），然后 `git push meayu-blog main`（强制 HTTP/1.1 + 代理 `127.0.0.1:7890`）。管理端代码改动不要靠这个按钮带上部署仓。
+- 未经用户明确要求，不要主动 commit 或 push；commit message 用**中文**（代码提交按 `feat:` / `fix:` / `refactor:` / `chore:` 前缀），**禁止** AI 署名 / `Co-Authored-By`。
+- 提交前确认只含目标文件；不要提交密钥与本机配置（见第 14 节）。
 
 ## 14. `.gitignore` 已排除（不要提交）
 
@@ -137,6 +148,8 @@
 | 图片上传 / 压缩 | `my-blog-manager/cms_core/api/picbed.py` |
 | 模型配置 | `my-blog-manager/cms_core/api/model_config.py` |
 | 润色代理 | `my-blog-manager/app/api/polish/route.ts` |
+| 推送到 GitHub（部署） | `my-blog-manager/cms_core/api/git_publish.py` |
+| 博客路径配置（blogPath） | `my-blog-manager/cms_core/api/deploy.py` |
 | 博客首页 | `XHBlogs/app/page.tsx` |
 | 博客布局（背景轮播挂载点） | `XHBlogs/app/layout.tsx` |
 | 主题变量 + 色板重映射 | `XHBlogs/app/globals.css` |
