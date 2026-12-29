@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// 导出 hook，供 ProfileCard 等组件调用
+// 导出 hook，供页内提示组件调用
 export const useToast = () => {
   const context = useContext(ToastContext);
   if (!context) throw new Error("useToast 必须在 ToastProvider 内部使用");

@@ -228,8 +228,6 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
   const recentChatters = getRecentChatters(resolvedParams.slug);
   const { prev, next } = getPrevNext(resolvedParams.slug);
 
-  // 封面可能是站内相对路径（/images/x.jpg），也可能是历史外链。
-  // 只有相对路径才需要拼站点域名，否则会拼成坏 URL。
   const cover = chatterData.cover || siteConfig.defaultPostCover;
   const coverUrl = cover
     ? (/^https?:\/\//.test(cover) ? cover : `${siteConfig.siteUrl}${cover}`)
@@ -248,135 +246,143 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
   };
 
   return (
-    <div className="min-h-screen relative pb-20">
+    <div className="min-h-screen relative pb-16">
       <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div>
-        <main className="w-[95%] md:w-[90%] max-w-6xl mx-auto mt-24 md:mt-28 flex flex-col lg:flex-row gap-6 md:gap-8 relative z-10">
+      <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-8 mt-20 md:mt-24 relative z-10">
+        <div className="pt-3 flex items-center justify-between">
+          <BackButton />
+          <Link href="/chatter" className="ml-auto mb-6 font-sans text-xs text-[var(--ink-faint)] hover:text-[var(--accent)] transition-colors">
+            杂谈目录 · Index
+          </Link>
+        </div>
 
-          <article className="flex-1 paper-card rounded-2xl shadow-lg border border-[var(--card-border)] overflow-hidden transition-colors duration-700">
-            {chatterData.cover && (
-              <div className="w-full aspect-video bg-slate-200 dark:bg-slate-700 relative group">
-                <img loading="lazy" decoding="async" src={chatterData.cover} alt="封面" className="vt-chatter-cover w-full h-full object-cover opacity-90 transition-transform duration-1000 group-hover:scale-105" />
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-10 lg:gap-16 items-start">
+
+          <article className="min-w-0">
+            <header className="border-b border-[var(--rule)] pb-6 mb-6">
+              <span className="ed-label">杂谈 · Records</span>
+              <h1 className="mt-3 text-[26px] sm:text-3xl md:text-[38px] font-black text-[var(--ink)] tracking-[-0.01em] leading-[1.28]">
+                {chatterData.title}
+              </h1>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-sans text-xs text-[var(--ink-soft)]">
+                <time className="font-mono">{chatterData.date.slice(0, 16)}</time>
+                <span className="text-[var(--rule)]">|</span>
+                <span>约 {chatterData.readingMinutes} 分钟 · {chatterData.charCount.toLocaleString()} 字</span>
+                {chatterData.mood && (
+                  <>
+                    <span className="text-[var(--rule)]">|</span>
+                    <span>心情 · {chatterData.mood}</span>
+                  </>
+                )}
+                {chatterData.tags.length > 0 && (
+                  <span className="flex flex-wrap gap-x-2.5 ml-1">
+                    {chatterData.tags.map((tag: string) => (
+                      <Link
+                        key={tag}
+                        href={`/tags/${encodeURIComponent(tag)}`}
+                        className="text-[var(--accent)] hover:underline underline-offset-4 font-medium"
+                      >
+                        # {tag}
+                      </Link>
+                    ))}
+                  </span>
+                )}
+              </div>
+            </header>
+
+            {chatterData.summary && (
+              <div className="mb-7 border-l-2 border-[var(--accent)] pl-4 py-0.5">
+                <p className="font-sans text-[10px] font-bold tracking-[0.14em] text-[var(--accent)] mb-1.5">提要 · SUMMARY</p>
+                <p className="text-sm leading-[1.85] text-[var(--ink-soft)]">{chatterData.summary}</p>
               </div>
             )}
 
-            <div className="p-5 md:p-14 relative">
-              <BackButton />
+            {chatterData.cover && (
+              <figure className="mb-8">
+                <div className="w-full h-[180px] sm:h-[220px] overflow-hidden rounded-[2px] border border-[var(--card-border)] bg-[var(--paper-deep)]">
+                  <img
+                    loading="eager"
+                    decoding="async"
+                    src={chatterData.cover}
+                    alt={chatterData.title}
+                    className="vt-chatter-cover w-full h-full object-cover"
+                  />
+                </div>
+                <figcaption className="mt-2 text-center font-sans text-[11px] text-[var(--ink-faint)]">题图 · {chatterData.title}</figcaption>
+              </figure>
+            )}
 
-              <header className="mb-6 md:mb-10 border-b border-slate-300/30 dark:border-slate-700/50 pb-5 md:pb-8 relative">
-                <h1 className="text-2xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 md:mb-6 tracking-tight transition-colors duration-700 pr-16 md:pr-24 leading-snug md:leading-tight">
-                  {chatterData.title}
-                </h1>
+            <div className="relative max-w-[680px] mx-auto lg:mx-0">
+              <MobileArticleToc toc={chatterData.tocItems} />
+              <div
+                id="article-content"
+                className="article-body prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] leading-[1.95] transition-colors duration-200"
+                dangerouslySetInnerHTML={{ __html: chatterData.contentHtml }}
+              />
+              <CodeCopy containerId="article-content" />
+              <ArticleImageZoom />
 
-                {/* 前端展示版：特权修改按钮已彻底移除！ */}
+              <div className="mt-14 pt-5 border-t border-[var(--rule)] flex items-center justify-between font-sans text-xs text-[var(--ink-faint)]">
+                <span>全文完</span>
+                <span>纸短情长 · 感谢阅读</span>
+              </div>
+            </div>
 
-                <div className="flex flex-wrap items-center gap-2 md:gap-3">
-                  <div className="flex items-center gap-1.5 md:gap-2 text-[var(--accent)] font-bold bg-[color-mix(in_oklab,var(--accent)_7%,transparent)] px-3 md:px-4 py-1.5 md:py-2 rounded-2xl text-xs md:text-sm border border-[var(--accent-soft)]">
-                    <svg className="w-3 h-3 md:w-4 md:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    {chatterData.date}
-                  </div>
-
-                  <div className="flex items-center gap-1.5 md:gap-2 text-slate-500 dark:text-slate-400 font-bold bg-slate-500/5 dark:bg-slate-400/10 px-3 md:px-4 py-1.5 md:py-2 rounded-2xl text-xs md:text-sm border border-slate-500/10">
-                    <svg className="w-3 h-3 md:w-4 md:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
-                    约 {chatterData.readingMinutes} 分钟 · {chatterData.charCount} 字
-                  </div>
-
-                  {chatterData.mood && (
-                    <div className="flex items-center gap-1.5 text-[var(--ink-soft)] font-medium bg-transparent px-2.5 py-1 rounded-md text-xs border border-[var(--rule)]">
-                      心情 · {chatterData.mood}
-                    </div>
-                  )}
-
-                  {chatterData.tags.map((tag: string) => (
-                    <Link key={tag} href={`/tags/${encodeURIComponent(tag)}`} className="flex items-center gap-1 text-slate-500 dark:text-slate-400 font-bold bg-slate-500/5 dark:bg-slate-400/10 px-3 md:px-4 py-1.5 md:py-2 rounded-2xl text-xs md:text-sm border border-slate-500/10 hover:text-[var(--accent)] hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] transition-all">
-                      <span className="text-[10px] md:text-xs opacity-70">#</span> {tag}
+            {(prev || next) && (
+              <div className="mt-8 pt-6 border-t border-[var(--rule)] grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  {prev && (
+                    <Link href={`/chatter/${prev.slug}`} className="group block">
+                      <span className="font-sans text-[11px] text-[var(--ink-faint)]">← 较新一篇</span>
+                      <p className="mt-1.5 text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{prev.title}</p>
                     </Link>
-                  ))}
+                  )}
                 </div>
-              </header>
-
-              {/* AI 摘要（发布时由模型生成并缓存进 frontmatter，无则不渲染） */}
-              {chatterData.summary && (
-                <div className="mb-8 rounded-2xl border border-[var(--card-border)] border-l-4 border-l-[var(--accent)] bg-[color-mix(in_oklab,var(--paper-deep)_65%,transparent)] p-5">
-                  <div className="flex items-center gap-2 mb-2 text-[10px] font-black uppercase tracking-widest text-[var(--accent)]">
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
-                    AI 摘要 · Summary
-                  </div>
-                  <p className="text-sm md:text-[15px] leading-relaxed text-slate-700 dark:text-slate-300 font-medium">{chatterData.summary}</p>
-                </div>
-              )}
-
-              <div className="relative">
-
-                <MobileArticleToc toc={chatterData.tocItems} />
-                <div
-                  id="article-content"
-                  className="article-body prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] leading-relaxed transition-colors duration-200"
-                  dangerouslySetInnerHTML={{ __html: chatterData.contentHtml }}
-                />
-                <CodeCopy containerId="article-content" />
-                <ArticleImageZoom />
-
-                {/* 文末收尾：编辑式细线 + 结尾标记 */}
-                <div className="mt-14 flex items-center gap-4" aria-hidden="true">
-                  <span className="h-px flex-1 bg-[var(--rule)]" />
-                  <span className="text-xs tracking-[0.3em] text-[var(--ink-faint)]">全文完 · 感谢阅读</span>
-                  <span className="text-[var(--accent)] text-xs">■</span>
-                  <span className="h-px flex-1 bg-[var(--rule)]" />
+                <div className="sm:text-right">
+                  {next && (
+                    <Link href={`/chatter/${next.slug}`} className="group block">
+                      <span className="font-sans text-[11px] text-[var(--ink-faint)]">更早一篇 →</span>
+                      <p className="mt-1.5 text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{next.title}</p>
+                    </Link>
+                  )}
                 </div>
               </div>
-
-              {/* 上一篇 / 下一篇 */}
-              {(prev || next) && (
-                <div className="mt-10 md:mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {prev ? (
-                    <Link href={`/chatter/${prev.slug}`} className="group rounded-2xl border border-[var(--card-border)] paper-card p-5 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">← 上一篇 · Newer</span>
-                      <p className="mt-1.5 text-sm font-bold text-[var(--ink)] line-clamp-1 group-hover:text-[var(--accent)] transition-colors">{prev.title}</p>
-                    </Link>
-                  ) : <div />}
-                  {next && (
-                    <Link href={`/chatter/${next.slug}`} className="group rounded-2xl border border-[var(--card-border)] paper-card p-5 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all text-right">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">下一篇 · Older →</span>
-                      <p className="mt-1.5 text-sm font-bold text-[var(--ink)] line-clamp-1 group-hover:text-[var(--accent)] transition-colors">{next.title}</p>
-                    </Link>
-                  )}
-                </div>
-              )}
-
-            </div>
+            )}
           </article>
 
-          <aside className="w-full lg:w-[320px] lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto custom-scrollbar flex flex-col gap-6 flex-shrink-0">
+          <aside className="w-full lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto custom-scrollbar flex flex-col gap-7 flex-shrink-0">
             <ClientTOC toc={chatterData.tocItems} />
 
-            <div className="paper-card rounded-md p-6 border border-[var(--card-border)] text-center">
-              <div className="w-20 h-20 mx-auto rounded-full p-1 border-2 border-[var(--accent)] mb-4 hover:rotate-3 transition-transform">
+            <div className="hidden lg:block border-t border-[var(--rule)] pt-6 text-center">
+              <div className="w-16 h-16 mx-auto rounded-full overflow-hidden border border-[var(--accent-soft)] mb-3">
                 <Avatar src={siteConfig.avatarUrl} name={siteConfig.authorName} className="w-full h-full rounded-full" />
               </div>
-              <p className="text-xl font-bold text-[var(--ink)] mb-2">{siteConfig.authorName}</p>
-              <p className="text-xs text-[var(--ink-soft)] leading-relaxed font-medium mb-4">{siteConfig.bio}</p>
+              <p className="text-base font-bold text-[var(--ink)] mb-1.5">{siteConfig.authorName}</p>
+              <p className="text-xs text-[var(--ink-soft)] leading-relaxed mb-4">{siteConfig.bio}</p>
               <ClientSocials />
             </div>
 
-            <div className="paper-card rounded-md p-6 border border-[var(--card-border)]">
-              <p className="font-bold text-[var(--ink)] mb-4 border-l-4 border-[var(--accent)] pl-2 text-xs tracking-widest uppercase">近期杂谈 · Recent Records</p>
-              <div className="space-y-4">
-                {recentChatters.map(p => (
-                  <Link key={p.slug} href={`/chatter/${p.slug}`} className="group block">
-                    <p className="text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{p.title}</p>
-                    <p className="text-xs text-[var(--ink-faint)] mt-1 font-normal">{p.date.split(' ')[0]}</p>
-                  </Link>
-                ))}
+            {recentChatters.length > 0 && (
+              <div className="hidden lg:block border-t border-[var(--rule)] pt-6">
+                <p className="font-sans text-[11px] font-bold text-[var(--ink-faint)] mb-3 tracking-[0.14em]">近期杂谈 · RECENT</p>
+                <div className="space-y-3">
+                  {recentChatters.map(p => (
+                    <Link key={p.slug} href={`/chatter/${p.slug}`} className="group block">
+                      <p className="text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 leading-snug">{p.title}</p>
+                      <p className="font-mono text-[11px] text-[var(--ink-faint)] mt-1">{p.date.split(' ')[0]}</p>
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </aside>
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -7,9 +7,9 @@ export default function BackButton() {
   return (
     <button
       onClick={() => router.back()}
-      className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-[var(--accent)] dark:text-slate-400 dark:hover:text-[var(--accent)] transition-all duration-300 group mb-8 paper-card px-4 py-2 rounded-full w-max shadow-sm cursor-pointer outline-none"
+      className="hidden md:inline-flex items-center gap-1.5 text-xs font-sans font-bold text-[var(--ink-soft)] hover:text-[var(--accent)] transition-colors group mb-6 cursor-pointer outline-none py-1 w-max"
     >
-      <svg className="w-4 h-4 transform transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-3.5 h-3.5 transform transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
       </svg>
       返回上一级

@@ -19,8 +19,8 @@
   --ink-soft: #6b6459;
   --ink-faint: #7a7062;
   --rule: rgba(20, 17, 15, .18);
-  --accent: #2e4e7e;
-  --accent-soft: rgba(46, 78, 126, .38);
+  --accent: #28536b;
+  --accent-soft: rgba(40, 83, 107, .38);
   --card: #ffffff;
   --card-border: rgba(20, 17, 15, .12);
   --card-shadow: 0 1px 0 0 rgba(20, 17, 15, .05);
@@ -39,10 +39,10 @@
   --paper-deep: #1c1a16;
   --ink: #eee9df;
   --ink-soft: #a8a093;
-  --ink-faint: #857d70;
+  --ink-faint: #9a9183;
   --rule: rgba(238, 233, 223, .16);
-  --accent: #7d9bc7;
-  --accent-soft: rgba(125, 155, 199, .45);
+  --accent: #86b3c9;
+  --accent-soft: rgba(134, 179, 201, .45);
   --card: #1b1915;
   --card-border: rgba(238, 233, 223, .1);
   --card-shadow: 0 1px 0 0 rgba(0, 0, 0, .3);
@@ -353,7 +353,9 @@
     padding: 0;
   }
 
-  /* 纸张纤维纹理（纯 CSS，无外部图片） */
+  .font-serif { font-family: var(--font-reading) !important; }
+
+/* 纸张纤维纹理（纯 CSS，无外部图片） */
   body::after {
     content: "";
     position: fixed;

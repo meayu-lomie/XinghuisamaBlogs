@@ -32,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
 
-      <body className="w-screen overflow-x-hidden min-h-full flex flex-col relative font-serif">
+      <body className="w-screen overflow-x-hidden min-h-full flex flex-col relative">
         <BackendAuthInit />
         <ThemeProvider>
           <OperationProvider>

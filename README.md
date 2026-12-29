@@ -1,6 +1,6 @@
 # Meayu の 拾光集
 
-一套纸面风格的个人博客系统：宣纸版式（`.theme-xuan`）× 明暗双态，藏青蓝（绀青）强调色，纸片卡片压在全站背景轮播之上。本项目是 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs) 的个性化改造版，由本地前端展示（`XHBlogs/`）与本地管理控制台（`my-blog-manager/`）组成，支持 TipTap 富文本与 Markdown 双模式写作、AI 润色与摘要、草稿管理，并通过推送 GitHub 触发远端自动构建上线。
+一套纸面刊物风格的个人博客系统：宣纸版式（`.theme-xuan`）× 明暗双态，青黛强调色，去卡片化与报刊目录流排版（C 题图卷首首页 + 横线细目列表 + 阅读页），默认纯色宣纸纸纹背景。本项目是 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs) 的个性化改造版，由本地前端展示（`XHBlogs/`）与本地管理控制台（`my-blog-manager/`）组成，支持 TipTap 富文本与 Markdown 双模式写作、AI 润色与摘要、草稿管理，并通过推送 GitHub 触发远端自动构建上线。
 
 线上地址：[https://meayu.dpdns.org](https://meayu.dpdns.org)（当前配置了 Cloudflare Access 保护，仅授权用户可访问）
 
@@ -29,8 +29,8 @@
 
 **前端（XHBlogs，Next.js 16 + Tailwind CSS v4）**
 
-- 纸面主题：仅宣纸（`.theme-xuan`）× 明暗两态；全站 `indigo` / `purple` / `pink` 色族均重映射到 `--accent`（亮 `#2e4e7e`、暗 `#7d9bc7`），文字映射到墨色系，`paper-card` 纸片卡微透压在背景之上
-- 首页：个人名片、最近说说轮播、照片墙海报、杂谈轮播、全站搜索（覆盖杂谈 + 说说，`/api/search`）
+- 纸面主题：仅宣纸（`.theme-xuan`）× 明暗两态；强调色为青黛（亮 `#28536b`、暗 `#86b3c9`），`indigo` / `purple` / `pink` 色族均重映射到 `--accent`，文字映射到墨色系，正文统一 `--font-reading` 衬线栈；背景轮播默认关闭（`bgEnabled: false`，可开启）
+- 首页（C · 题图卷首）：纸面刊头 + 左题图右导语的主打跨页 + 三栏其余篇目目录 + 短讯/博主信息双栏；无内容的短讯或相册模块自动省略
 - 杂谈详情：阅读时长与字数、目录 TOC、代码块一键复制、上一篇/下一篇、可点击标签徽标、AI 摘要卡（无评论功能）
 - 页面切换：View Transitions 过渡（不支持浏览器自动降级为入场动画）
 - 页面：标签聚合页（`/tags`、`/tags/[tag]`）、时间线（`/timeline`）、杂谈（`/chatter`、`/chatter/[slug]`）、说说（`/moments`）、照片墙（`/photowall`，灯箱）、项目（`/projects`）、关于（`/about`）

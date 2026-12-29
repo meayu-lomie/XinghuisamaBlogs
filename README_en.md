@@ -1,6 +1,6 @@
 # Meayu の 拾光集
 
-A paper-textured personal blog system: a single Xuan-paper theme (`.theme-xuan`) in light and dark modes, a navy/cyan-blue accent, and paper cards layered over a site-wide background slideshow. This is a personalized fork of [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs), consisting of a blog frontend (`XHBlogs/`) and a local management console (`my-blog-manager/`). It supports TipTap rich text + Markdown dual-mode writing, AI polishing and summaries, draft management, and publishing via GitHub push with remote VM auto-build.
+A paper-magazine personal blog system: a single Xuan-paper theme (`.theme-xuan`) in light and dark modes, a Qingdai (plant-dyed teal-blue) accent, cardless editorial list layouts, and a magazine-spread homepage. This is a personalized fork of [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs), consisting of a blog frontend (`XHBlogs/`) and a local management console (`my-blog-manager/`). It supports TipTap rich text + Markdown dual-mode writing, AI polishing and summaries, draft management, and publishing via GitHub push with remote VM auto-build.
 
 Live site: [https://meayu.dpdns.org](https://meayu.dpdns.org) (protected by Cloudflare Access, private for now)
 
@@ -29,8 +29,8 @@ Only two content types exist, with fixed names:
 
 **Frontend (XHBlogs, Next.js 16 + Tailwind CSS v4)**
 
-- Paper theme: Xuan-paper (`.theme-xuan`) only, light and dark modes; `indigo` / `purple` / `pink` palettes are all remapped to `--accent` (`#2e4e7e` light, `#7d9bc7` dark) and text to ink tones; `paper-card` translucent cards sit above the background.
-- Home: profile card, latest moments carousel, photo-wall banner, chatter carousel, site-wide search (chatters + moments, `/api/search`).
+- Paper theme: Xuan-paper (`.theme-xuan`) only, light and dark modes; `indigo` / `purple` / `pink` palettes are all remapped to `--accent` (`#28536b` light, `#86b3c9` dark) and text to ink tones; `paper-card` translucent cards sit above the background.
+- Home (magazine spread): masthead, featured spread (cover image on the left + lead copy on the right), secondary articles in columns, and recent moments/about strip; empty sections collapse automatically.
 - Chatter detail: reading time & word count, table of contents, code copy button, prev/next navigation, clickable tag badges, AI summary card (no comments).
 - Page transitions: View Transitions (graceful fallback on unsupported browsers).
 - Pages: tags (`/tags`, `/tags/[tag]`), timeline (`/timeline`), chatters (`/chatter`, `/chatter/[slug]`), moments (`/moments`), photo wall (`/photowall`, lightbox), projects (`/projects`), about (`/about`).

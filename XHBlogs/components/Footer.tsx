@@ -18,8 +18,9 @@ export default function Footer() {
 
   return (
     <footer className="relative z-10 mt-auto border-t border-[var(--rule)]">
-      <div className="w-[95%] md:w-[90%] max-w-6xl mx-auto py-8 flex flex-col items-center gap-2 text-center">
+      <div className="w-[95%] md:w-[90%] max-w-5xl mx-auto py-8 flex flex-col items-center gap-2.5 text-center">
         <p className="text-xs tracking-[0.25em] text-[var(--ink-soft)]">纸短情长 · 慢慢写，慢慢更</p>
+        <a href="/feed.xml" className="text-xs text-[var(--accent)] hover:underline underline-offset-4 font-medium">RSS 订阅</a>
         <p className="text-xs text-[var(--ink-faint)] font-medium">
           © {yearRange} {siteConfig.authorName}
         </p>

@@ -78,7 +78,7 @@ export default function MetaMatrix({
         {/* 2. 标签区 */}
         {type !== 'about' && (
           <div className="flex flex-col animate-in fade-in slide-in-from-bottom duration-500">
-            <Label icon={Tag} text="标签 · Relevant Tags" color="border-pink-500" />
+            <Label icon={Tag} text="标签 · Relevant Tags" color="border-[var(--accent)]" />
             <div className="flex flex-wrap gap-2 mb-4 p-3 bg-black/5 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] shadow-inner">
               {tags.map(t => (
                 <span key={t} className="px-3 py-1.5 bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] dark:text-[var(--accent)] text-[10px] font-black rounded-xl flex items-center gap-2 shadow-sm border border-[var(--accent-soft)]">
@@ -117,16 +117,16 @@ export default function MetaMatrix({
         {/* 3. 心情区 */}
         {type === 'chatter' && setMood && (
           <div className="flex flex-col animate-in fade-in slide-in-from-bottom duration-700">
-            <Label icon={Smile} text="今日心情 · Mood Today" color="border-yellow-500" />
+            <Label icon={Smile} text="今日心情 · Mood Today" color="border-[var(--accent)]" />
             <input
               type="text" value={mood} onChange={(e) => setMood(e.target.value)} placeholder="输入心情词…"
-              className="w-full bg-white/10 dark:bg-black/20 rounded-2xl px-5 py-4 text-xs text-slate-800 dark:text-slate-200 border border-[var(--card-border)] outline-none focus:ring-2 focus:ring-yellow-500 mb-4 shadow-inner"
+              className="w-full bg-white/10 dark:bg-black/20 rounded-2xl px-5 py-4 text-xs text-slate-800 dark:text-slate-200 border border-[var(--card-border)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)] mb-4 shadow-inner"
             />
             <div className="flex flex-wrap gap-2">
               {allHistoryMoods.map(h => (
                 <button
                   key={h} onClick={() => setMood(h)}
-                  className="px-4 py-1.5 bg-yellow-500/10 rounded-full text-[10px] font-bold text-yellow-600 dark:text-yellow-400 border border-yellow-500/20 hover:bg-yellow-500 hover:text-white transition-all shadow-sm"
+                  className="px-3 py-1 rounded-md text-[11px] font-bold text-[var(--accent)] border border-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-white transition-all"
                 >
                   {h}
                 </button>
@@ -138,13 +138,13 @@ export default function MetaMatrix({
         {/* 4. 摘要区 (补回丢失的代码) */}
         {type !== 'about' && (
           <div className="flex flex-col animate-in fade-in slide-in-from-bottom duration-700">
-            <Label icon={FileText} text="摘要 · Description" color="border-emerald-500" />
+            <Label icon={FileText} text="摘要 · Description" color="border-[var(--accent)]" />
             <textarea
               rows={6}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="用一两句话概括这篇内容"
-              className="w-full bg-white/10 dark:bg-black/20 rounded-2xl px-6 py-5 text-xs text-slate-800 dark:text-slate-200 border border-[var(--card-border)] outline-none focus:ring-2 focus:ring-emerald-500 resize-none shadow-inner leading-relaxed placeholder:text-slate-500 font-medium"
+              className="w-full bg-white/10 dark:bg-black/20 rounded-2xl px-6 py-5 text-xs text-slate-800 dark:text-slate-200 border border-[var(--card-border)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)] resize-none shadow-inner leading-relaxed placeholder:text-slate-500 font-medium"
             />
             <p className="mt-2 text-[9px] text-slate-400 italic px-2">提示：摘要将显示在首页卡片和搜索预览中。</p>
           </div>
@@ -153,11 +153,11 @@ export default function MetaMatrix({
         {/* 5. 权限与私密设置 */}
         {type !== 'about' && setIsPrivate && (
           <div className="flex flex-col animate-in fade-in slide-in-from-bottom duration-700">
-            <Label icon={Lock} text="可见性 · Visibility" color="border-amber-500" />
+            <Label icon={Lock} text="可见性 · Visibility" color="border-[var(--accent)]" />
             <label className="flex items-center justify-between p-4 bg-black/5 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] cursor-pointer select-none group hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Lock size={13} className={isPrivate ? "text-amber-500" : "text-slate-400"} />
+                  <Lock size={13} className={isPrivate ? "text-[var(--accent)]" : "text-slate-400"} />
                   <span>仅自己可见（私密）</span>
                 </span>
                 <span className="text-[10px] text-slate-400 mt-0.5">开启后博客前台完全隐藏，仅控制台可见</span>
@@ -166,7 +166,7 @@ export default function MetaMatrix({
                 type="checkbox"
                 checked={isPrivate}
                 onChange={(e) => setIsPrivate(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-amber-500 focus:ring-amber-400 cursor-pointer"
+                className="w-4 h-4 rounded border-slate-300 text-[var(--accent)] focus:ring-[var(--accent-soft)] cursor-pointer"
               />
             </label>
           </div>
