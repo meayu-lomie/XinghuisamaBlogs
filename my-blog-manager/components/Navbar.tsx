@@ -232,7 +232,7 @@ export default function Navbar() {
       <header className={`w-full fixed top-0 left-0 right-0 z-[100] transition-all duration-500 border-b ${showNav ? 'translate-y-0' : '-translate-y-full'} bg-[color-mix(in_oklab,var(--paper)_88%,transparent)] border-[var(--rule)] shadow-sm pywebview-drag-region`}>
         <div className="w-[95%] max-w-7xl mx-auto h-16 flex items-center justify-between px-4 box-border">
 
-          <Link href="/" className="text-xl font-black text-slate-800 dark:text-white tracking-tighter">
+          <Link href="/" className="text-xl font-black text-[var(--ink)] tracking-tighter shrink-0 mr-8 whitespace-nowrap">
             {siteConfig.navTitle}
             <span className="text-[var(--accent)] mx-1">
               {siteConfig.navSuffix || 'の'}
@@ -241,9 +241,9 @@ export default function Navbar() {
           </Link>
 
           <div className="flex items-center gap-6" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
-            <nav className="hidden lg:flex gap-8 text-sm font-bold">
+            <nav className="hidden lg:flex shrink-0 whitespace-nowrap gap-5 xl:gap-7 text-sm font-bold">
               {navLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={`relative py-1 transition-colors ${pathname === link.href ? 'text-[var(--accent)]' : 'text-slate-700 dark:text-slate-200'}`}>
+                <Link key={link.href} href={link.href} className={`relative py-1 transition-colors ${pathname === link.href ? 'text-[var(--accent)]' : 'text-[var(--ink-soft)]'}`}>
                   {link.name}
                 </Link>
               ))}
@@ -258,7 +258,7 @@ export default function Navbar() {
               <button
                 onClick={() => setIsOpBoxOpen(!isOpBoxOpen)}
                 title={operations.length > 0 ? `${operations.length} 项改动尚未写入博客` : '所有改动已写入博客'}
-                className={`relative h-10 px-4 rounded-xl paper-card flex items-center justify-center text-xs font-bold whitespace-nowrap hover:scale-105 transition-all border shadow-sm cursor-pointer ${
+                className={`relative h-10 px-4 rounded-md paper-card flex items-center justify-center text-xs font-bold whitespace-nowrap hover:opacity-95 transition-all border shadow-sm cursor-pointer ${
                   operations.length > 0
                     ? 'border-[var(--warn)] text-[var(--warn)]'
                     : 'border-[var(--card-border)] text-[var(--ink-soft)]'
@@ -277,23 +277,23 @@ export default function Navbar() {
                   <>
                   {/* 透明遮罩：点弹窗外部即关闭，不依赖 document 监听的时序 */}
                   <div className="fixed left-[-100vw] top-[-100vh] w-[300vw] h-[300vh] z-40" onClick={() => setIsOpBoxOpen(false)} aria-hidden="true" />
-                  <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute right-0 mt-3 w-80 paper-card-strong border border-[var(--card-border)] rounded-2xl shadow-lg p-4 z-50 cursor-default">
+                  <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute right-0 mt-3 w-80 paper-card-strong border border-[var(--card-border)] rounded-md shadow-lg p-4 z-50 cursor-default">
                     <div className="flex justify-between items-center mb-4">
-                      <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">待保存的改动</h3>
-                      <button onClick={clearOperations} className="text-[10px] text-red-500 font-bold hover:underline">清空全部</button>
+                      <h3 className="text-xs font-black text-[var(--ink-faint)] uppercase tracking-widest">待保存的改动</h3>
+                      <button onClick={clearOperations} className="text-[10px] text-[var(--danger)] font-bold hover:underline">清空全部</button>
                     </div>
 
                     <div className="flex flex-col gap-2 max-h-64 overflow-y-auto mb-4 custom-scrollbar">
                       {operations.length === 0 ? (
-                        <p className="text-center py-6 text-sm text-slate-400 font-medium">还没有待保存的改动</p>
+                        <p className="text-center py-6 text-sm text-[var(--ink-faint)] font-medium">还没有待保存的改动</p>
                       ) : (
                         operations.map(op => (
                           <div key={op.id} className="paper-card p-3 rounded-xl border border-slate-100 dark:border-slate-700 flex justify-between items-center group">
                             <div className="flex flex-col">
-                              <span className="text-[13px] font-bold text-slate-700 dark:text-slate-200">{op.label}</span>
-                              <span className="text-[10px] text-slate-400">{op.timestamp}</span>
+                              <span className="text-[13px] font-bold text-[var(--ink-soft)]">{op.label}</span>
+                              <span className="text-[10px] text-[var(--ink-faint)]">{op.timestamp}</span>
                             </div>
-                            <button onClick={() => removeOperation(op.id)} className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-all text-lg">✕</button>
+                            <button onClick={() => removeOperation(op.id)} className="opacity-0 group-hover:opacity-100 text-[var(--ink-faint)] hover:text-[var(--danger)] transition-all text-lg">✕</button>
                           </div>
                         ))
                       )}
@@ -314,7 +314,7 @@ export default function Navbar() {
               onClick={handlePublish}
               disabled={isPublishing}
               title="把已写入博客的内容提交并推送到 GitHub，等待 VM 自动构建上线"
-              className="relative h-10 px-4 ml-2 rounded-xl paper-card flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap hover:scale-105 transition-all border border-[var(--accent)] text-[var(--accent)] shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="relative h-10 px-4 ml-2 rounded-md paper-card flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap hover:opacity-95 transition-all border border-[var(--accent)] text-[var(--accent)] shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPublishing ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />}
               {isPublishing ? "推送中..." : "推送到 GitHub"}

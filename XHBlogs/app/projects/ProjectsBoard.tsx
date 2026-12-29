@@ -1,125 +1,81 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import BackButton from '../../components/BackButton'; // 注意层级路径
+import BackButton from '../../components/BackButton';
 import { projectsData } from '../../data/projects';
 
 export default function ProjectsBoard() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // 搜索过滤逻辑
   const filteredProjects = useMemo(() => {
-    if (searchQuery.trim() === "") return projectsData;
-    const query = searchQuery.trim().toLowerCase();
-
-    return projectsData.filter(project =>
-      project.name.toLowerCase().includes(query) ||
-      project.description.toLowerCase().includes(query) ||
-      project.tags.some(tag => tag.toLowerCase().includes(query))
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return projectsData;
+    return projectsData.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q) ||
+      p.tags.some(tag => tag.toLowerCase().includes(q))
     );
   }, [searchQuery]);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-10 py-10 relative z-10">
-
-      {/* 顶部返回按钮与标题 */}
-      <div className="mb-8 flex flex-col items-center md:items-start">
-        <div className="w-full flex justify-start mb-6">
+    <div className="w-full max-w-4xl mx-auto px-4 sm:px-8 pt-24 md:pt-28 pb-16 relative z-10">
+      <header className="pb-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="ed-label">作品目录 · Projects</span>
           <BackButton />
         </div>
-        <div className="text-center md:text-left w-full">
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white mb-4 tracking-widest drop-shadow-sm uppercase">
-            项目 · Projects
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 font-serif">
-            我写过的开源项目
-          </p>
-        </div>
-      </div>
+        <h1 className="ed-title text-4xl sm:text-5xl">项目</h1>
+        <p className="mt-3 text-sm text-[var(--ink-soft)]">我写过的开源项目与小工具 · 共 {projectsData.length} 个</p>
+      </header>
+      <div className="h-[2px] bg-[var(--ink)] w-full" />
 
-      {/* 居中的搜索框 */}
-      <div className="mb-12 flex justify-center w-full">
-        <div className="relative w-full max-w-lg">
-          <input
-            type="text"
-            placeholder="搜索项目名称、描述或技术栈…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full paper-card border border-[var(--card-border)] rounded-full px-6 py-3 pl-12 text-slate-800 dark:text-white shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all placeholder-slate-500 font-serif"
-          />
-          <svg className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="mt-5 pb-5 border-b border-[var(--rule)] max-w-md">
+        <div className="flex items-center gap-3 border-b border-[var(--rule)] focus-within:border-[var(--accent)] py-2">
+          <svg className="w-4 h-4 text-[var(--ink-faint)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
+          <input
+            type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="按名称、简介或技术栈过滤…"
+            className="w-full bg-transparent outline-none text-sm text-[var(--ink)] placeholder-[var(--ink-faint)] font-sans"
+          />
+          {searchQuery && <button onClick={() => setSearchQuery('')} className="text-xs text-[var(--ink-faint)] hover:text-[var(--accent)]">清空</button>}
         </div>
       </div>
 
-      {/* 矩阵展示区：CSS Grid 布局 */}
-      <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 relative">
-        <AnimatePresence>
-          {filteredProjects.map((project) => (
-            <motion.div
-              layout
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: -20 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              key={project.id}
-              className="h-full"
+      {filteredProjects.length === 0 ? (
+        <div className="py-20 text-center border-b border-[var(--rule)] text-sm text-[var(--ink-soft)]">
+          没有找到与「{searchQuery}」匹配的项目。
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-col">
+          {filteredProjects.map(p => (
+            <a
+              key={p.id}
+              href={p.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group py-6 border-b border-[var(--rule)] grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3 sm:gap-8 items-start transition-colors hover:bg-[color-mix(in_oklab,var(--paper-deep)_55%,transparent)] sm:-mx-3 sm:px-3"
             >
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block h-full rounded-2xl paper-card border border-[var(--card-border)] shadow-md overflow-hidden transition-all duration-700 hover:-translate-y-1 group relative p-6 md:p-8"
-              >
-                {/* 装饰性光晕 */}
-                <div className="absolute -top-10 -right-10 w-32 h-32 bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] rounded-full blur-2xl group-hover:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] transition-colors duration-700"></div>
-
-                <div className="flex items-start justify-between mb-4 relative z-10">
-                  <div className="flex items-center gap-4">
-                    {project.cover ? (
-                      <img src={project.cover} alt="" className="w-12 h-12 rounded-xl object-cover shadow-md shrink-0" />
-                    ) : (
-                      <span className="text-4xl">{project.icon}</span>
-                    )}
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white group-hover:text-[var(--accent)] transition-colors">
-                      {project.name}
-                    </h2>
-                  </div>
-                  {/* GitHub 图标 */}
-                  <svg className="w-8 h-8 text-slate-400 group-hover:text-slate-800 dark:group-hover:text-white transition-colors flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                    <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.379.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-xl font-black text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">{p.name}</h2>
+                  <svg className="w-4 h-4 text-[var(--ink-faint)] group-hover:text-[var(--accent)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
                 </div>
-
-                <p className="text-sm text-slate-700 dark:text-slate-300 font-serif leading-relaxed line-clamp-3 mb-6 relative z-10 min-h-[60px]">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 relative z-10 mt-auto">
-                  {project.tags.map(tag => (
-                    <span key={tag} className="text-[10px] font-bold tracking-wider uppercase text-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] px-3 py-1 rounded-md shadow-sm border border-[color-mix(in_oklab,var(--accent)_20%,transparent)]">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </a>
-            </motion.div>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)] max-w-2xl">{p.description}</p>
+                {p.tags.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs font-sans text-[var(--accent)]">
+                    {p.tags.map(t => <span key={t}># {t}</span>)}
+                  </div>
+                )}
+              </div>
+              <span className="hidden sm:inline font-mono text-xs text-[var(--ink-faint)] pt-2 group-hover:text-[var(--accent)]">GitHub ↗</span>
+            </a>
           ))}
-        </AnimatePresence>
-
-        {filteredProjects.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="col-span-full text-center py-20 text-slate-500 font-serif w-full"
-          >
-            没有找到与「{searchQuery}」匹配的项目
-          </motion.div>
-        )}
-      </motion.div>
-
+        </div>
+      )}
     </div>
   );
 }

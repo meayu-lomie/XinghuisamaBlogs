@@ -14,7 +14,7 @@ import { useToast } from '../ToastProvider';
 const inputCls =
   'w-full paper-card rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[var(--accent-soft)] text-sm font-mono dark:text-slate-200';
 const labelCls =
-  'text-xs font-black uppercase text-slate-400 tracking-widest mb-2 flex items-center gap-2';
+  'text-xs font-black uppercase text-[var(--ink-faint)] tracking-widest mb-2 flex items-center gap-2';
 
 export default function ModelSection() {
   const { showToast } = useToast();
@@ -117,10 +117,10 @@ export default function ModelSection() {
       exit={{ opacity: 0, y: -20 }}
       className="flex flex-col gap-6"
     >
-      <div className="paper-card border border-[var(--card-border)] dark:border-slate-800/50 rounded-2xl p-8 shadow-md">
+      <div className="paper-card border border-[var(--card-border)] dark:border-slate-800/50 rounded-md p-8 shadow-md">
         <div className="flex justify-between items-center mb-8 border-b border-white/30 dark:border-slate-700/50 pb-6">
           <div>
-            <h2 className="text-2xl font-black text-slate-800 dark:text-white">模型设置</h2>
+            <h2 className="text-2xl font-black text-[var(--ink)]">模型设置</h2>
             <p className="text-slate-500 text-sm mt-1 font-bold">
               供编辑器与说说的「AI 润色」调用；Key 只保存在本机 data/model_config.json，不会写入博客仓库
             </p>
@@ -138,7 +138,7 @@ export default function ModelSection() {
           {/* 协议 */}
           <div>
             <label className={labelCls}>
-              <Bot size={14} className="text-slate-600 dark:text-slate-300" /> 协议
+              <Bot size={14} className="text-[var(--ink-soft)]" /> 协议
             </label>
             <select
               value={form.protocol}
@@ -153,7 +153,7 @@ export default function ModelSection() {
           {/* 请求地址 */}
           <div>
             <label className={labelCls}>
-              <Link2 size={14} className="text-slate-600 dark:text-slate-300" /> 请求地址 (Base URL)
+              <Link2 size={14} className="text-[var(--ink-soft)]" /> 请求地址 (Base URL)
             </label>
             <input
               type="text"
@@ -167,7 +167,7 @@ export default function ModelSection() {
           {/* 模型 ID */}
           <div>
             <label className={labelCls}>
-              <Cpu size={14} className="text-slate-600 dark:text-slate-300" /> 模型 ID
+              <Cpu size={14} className="text-[var(--ink-soft)]" /> 模型 ID
             </label>
             <input
               type="text"
@@ -181,7 +181,7 @@ export default function ModelSection() {
           {/* API Key */}
           <div>
             <label className={labelCls}>
-              <Key size={14} className="text-slate-600 dark:text-slate-300" /> API Key
+              <Key size={14} className="text-[var(--ink-soft)]" /> API Key
               {savedMask && (
                 <span className="ml-2 text-[10px] normal-case font-bold text-emerald-600 dark:text-emerald-400">
                   已保存 {savedMask}
@@ -199,7 +199,7 @@ export default function ModelSection() {
               />
               <button
                 onClick={() => setShowKey((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[var(--accent)] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] hover:text-[var(--accent)] transition-colors"
                 title={showKey ? '隐藏' : '显示'}
               >
                 {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -210,7 +210,7 @@ export default function ModelSection() {
           {/* 润色提示词（HTML 模式：文章/杂谈编辑器用） */}
           <div>
             <label className={labelCls}>
-              <Sparkles size={14} className="text-emerald-500" /> 润色提示词 · 正文模式（保留 HTML 结构）
+              <Sparkles size={14} className="text-[var(--accent)]" /> 润色提示词 · 正文模式（保留 HTML 结构）
             </label>
             <textarea
               value={form.polishPromptHtml}
@@ -230,7 +230,7 @@ export default function ModelSection() {
           {/* 润色提示词（纯文本模式：说说用） */}
           <div>
             <label className={labelCls}>
-              <Sparkles size={14} className="text-emerald-500" /> 润色提示词 · 纯文本模式（说说用）
+              <Sparkles size={14} className="text-[var(--accent)]" /> 润色提示词 · 纯文本模式（说说用）
             </label>
             <textarea
               value={form.polishPromptText}
@@ -257,7 +257,7 @@ export default function ModelSection() {
               {testing ? <Loader2 size={16} className="animate-spin" /> : <PlugZap size={16} />}
               测试连接
             </button>
-            {testMsg && <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{testMsg}</span>}
+            {testMsg && <span className="text-xs font-bold text-[var(--ink-soft)]">{testMsg}</span>}
           </div>
         </div>
       </div>

@@ -4,67 +4,52 @@ import path from 'path';
 import matter from 'gray-matter';
 import { siteConfig } from '../../siteConfig';
 import TimelineClient from '../../components/TimelineClient';
-import { ToastProvider } from '../../components/ToastProvider';
+import { excerpt } from '../../lib/excerpt';
+import { parseSiteDate } from '../../lib/datetime';
 
 export const metadata = {
-  title: "时间线 | " + siteConfig.title,
+  title: '时间线 | ' + siteConfig.title,
 };
 
 export default function Timeline() {
-  // 时间线 = 杂谈(chatters) + 说说(moments) 的自动汇总
   const chattersDirectory = path.join(process.cwd(), 'chatters');
   const posts: TimelinePost[] = [];
   const tagCounts: Record<string, number> = {};
 
-  const collect = (dir: string) => {
-    try {
-      if (!fs.existsSync(dir)) return;
-      const fileNames = fs.readdirSync(dir).filter(f => f.endsWith('.md'));
-
-      fileNames.forEach(fileName => {
-        const slug = fileName.replace(/\.md$/, '');
-        const fullPath = path.join(dir, fileName);
-        const { data } = matter(fs.readFileSync(fullPath, 'utf8'));
-        if (data.private) return;
-
-        const itemTags = data.tags && Array.isArray(data.tags) ? data.tags : ['未分类'];
-        itemTags.forEach((tag: string) => {
-          tagCounts[tag] = (tagCounts[tag] || 0) + 1;
-        });
-
+  try {
+    if (fs.existsSync(chattersDirectory)) {
+      for (const fileName of fs.readdirSync(chattersDirectory).filter((f) => f.endsWith('.md'))) {
+        const { data, content } = matter(fs.readFileSync(path.join(chattersDirectory, fileName), 'utf8'));
+        if (data.private) continue;
+        const itemTags = Array.isArray(data.tags) && data.tags.length > 0 ? data.tags : [];
+        itemTags.forEach((tag: string) => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; });
         posts.push({
-          slug,
+          slug: fileName.replace(/\.md$/, ''),
           type: 'chatter',
           title: data.title || '无标题',
-          date: data.date || '1970-01-01',
-          description: data.description || (data.mood ? `心情：${data.mood}` : ''),
+          date: String(data.date || '1970-01-01'),
+          description: (typeof data.summary === 'string' && data.summary) ? data.summary : excerpt(data.description || content, 80),
           tags: itemTags,
-          cover: data.cover || siteConfig.defaultPostCover,
+          cover: data.cover || '',
         });
-      });
-    } catch (e) {
-      console.error('读取杂谈列表失败', e);
+      }
     }
-  };
-
-  collect(chattersDirectory);
+  } catch (e) {
+    console.error('读取时间线杂谈失败', e);
+  }
 
   posts.sort((a, b) => {
-    const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
-    return dateDiff !== 0 ? dateDiff : b.slug.localeCompare(a.slug);
+    const diff = parseSiteDate(b.date).getTime() - parseSiteDate(a.date).getTime();
+    return diff !== 0 ? diff : b.slug.localeCompare(a.slug);
   });
 
-  const tagsArray = Object.keys(tagCounts)
-    .map(name => ({ name, count: tagCounts[name] }))
+  const tagsArray = Object.entries(tagCounts)
+    .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count);
 
   return (
-    <ToastProvider>
-      <div className="min-h-screen relative pb-32">
-        <div>
-          <TimelineClient posts={posts} tags={tagsArray} />
-        </div>
-      </div>
-    </ToastProvider>
+    <div className="min-h-screen relative pb-16">
+      <TimelineClient posts={posts} tags={tagsArray} />
+    </div>
   );
 }

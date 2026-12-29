@@ -81,6 +81,7 @@
 - 小猫 AI：`app/api/chat`（两个子项目）、`app/api/test`、`app/api/weather`
 - 特效组件：`BackgroundEffects`、`BackgroundSlider`、`Sakura`、`Fireflies`、`GlobalSnow`、`ClickEffect`、`SplashScreen`、`SiteDashboard`、`ThemeToggleBlock`、`WeatherWidget`、`WindyGrass`、`DanmakuBackground`、`CyberCat`、`LabComments`、`GlobalToolbox`
 - 友链：`friends`
+- 早期遗留零引用搜索组件 `SearchBar.tsx`（搜索弹窗统一在 Navbar 内实现）
 - 工具箱：`components/toolbox/CalculatorTool`
 - 「归档」已改名**「时间线」**（`/timeline`）
 
@@ -103,6 +104,9 @@
 
 - 博客前端：`XHBlogs/启动博客前端.bat`（npm run dev → 3000）。
 - 管理端：`my-blog-manager/启动管理端.bat`（`python launcher.py` → 随机端口）；`api_port` 从 `my-blog-manager/public/backend_config.json` 读取。
+- ⚠️ **管理端运行模式（2026-12-29 方案甲拍板）**：源码环境下 `launcher.py` **默认永远走 `npm run dev` 开发源码模式**（支持 HMR 热更新，改代码即生效，绝不自动加载 `.next/standalone` 旧包）；只有显式传 `python launcher.py --prod` 或设 `BLOG_PROD=1` 才跑生产包（PyInstaller 打包成 exe 后 `sys.frozen=True` 固定走 standalone）。需要打生产包时运行 `my-blog-manager/scripts/build-prod.bat`（内含 `npm run build`，且 `ignoreBuildErrors` 已改为 `false`，类型报错会阻断构建）。
+- **两端主题样式唯一源**：`XHBlogs/app/globals.css` 的变量/色板（2-2c 节）与纸面映射、`.prose` 正文排版（4-8 节）是唯一真源，管理端通过 `scripts/sync-theme-css.py` 同步（带 `[SYNCED-FROM-XHBLOGS]` 标记块），**改这段必须改博客端并运行 `python scripts/sync-theme-css.py`**（`--check` 可验收两端一致），不要手改管理端标记块。
+- **纯展示组件同源**：`TimelineClient.tsx`、`TimelineNode.tsx`、`AboutClient.tsx`、`ClientTOC.tsx` 两端保持同骨架（管理端 Link 用 `next/link`），管理端通过可选 props（`getHref`、`privateSlugs`、`headerAction`）注入编辑/私密标识；Markdown 渲染管线 `lib/markdown.ts` 两端一致（含 `rehype-slug` 服务端锚点）。
 - ⚠️ **改 `cms_core/*.py` 后必须重启后端**（uvicorn 不热重载）。建议整个 launcher 一起重启：前端与后端端口成对生成，只重启其中一个会导致 `backend_config.json` 的端口与现役后端不匹配 → 设置页报"后端未连接"。
 - ⚠️ Next 16 同一目录只允许一个 dev 实例，重复启动会报 `Another next dev server is already running`。**不要动用户自己跑着的 3000 端口博客前端进程**；验证优先用现役实例或临时端口，验证完关掉临时进程。
 

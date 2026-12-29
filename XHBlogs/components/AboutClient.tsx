@@ -1,12 +1,13 @@
 "use client";
 
+import type { ReactNode } from 'react';
+
 import { useMemo, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Activity } from 'lucide-react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { siteConfig } from '../siteConfig';
 import Avatar from './Avatar';
-import { Link } from 'next-view-transitions';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { parseSiteDate } from '../lib/datetime';
 
 type ActivityRecord = {
   id: string;
@@ -16,61 +17,53 @@ type ActivityRecord = {
   url: string;
 };
 
+type ExtraProps = {
+  /** 管理端可传入额外的头部按钮（如「编辑关于页」） */
+  headerAction?: ReactNode;
+  /** 管理端传入：说说条目点击后的跳转地址 */
+  momentLinkOverride?: string;
+};
+
 export default function AboutClient({
   contentHtml,
   coverImage,
-  activities
+  activities,
+  headerAction,
+  momentLinkOverride,
 }: {
-  contentHtml: string,
-  coverImage: string,
-  activities: ActivityRecord[]
-}) {
+  contentHtml: string;
+  coverImage: string;
+  activities: ActivityRecord[];
+} & ExtraProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeTab = searchParams.get('tab') || 'intro';
+  const heatmapScrollRef = useRef<HTMLDivElement>(null);
 
   const handleTabChange = (tab: string) => {
     router.push(`${pathname}?tab=${tab}`, { scroll: false });
   };
 
-  const heatmapScrollRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
-    if (activeTab === 'activity') {
-      const checkAndScroll = setInterval(() => {
-        const el = heatmapScrollRef.current;
-        if (el) {
-          el.scrollLeft = el.scrollWidth;
-          clearInterval(checkAndScroll);
-
-          setTimeout(() => {
-            if (heatmapScrollRef.current) {
-              heatmapScrollRef.current.scrollLeft = heatmapScrollRef.current.scrollWidth;
-            }
-          }, 300);
-        }
-      }, 50);
-
-      const timeout = setTimeout(() => clearInterval(checkAndScroll), 2000);
-
-      return () => {
-        clearInterval(checkAndScroll);
-        clearTimeout(timeout);
-      };
-    }
+    if (activeTab !== 'activity') return;
+    const timer = setTimeout(() => {
+      const el = heatmapScrollRef.current;
+      if (el) el.scrollLeft = el.scrollWidth;
+    }, 120);
+    return () => clearTimeout(timer);
   }, [activeTab]);
 
   const formatDateTime = (dateStr: string) => {
-    const d = new Date(dateStr);
+    const d = parseSiteDate(dateStr);
     if (isNaN(d.getTime())) return dateStr;
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
 
   const getLocalDateKey = (d: Date) => {
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   };
 
   const { weeks, activityMap } = useMemo(() => {
@@ -81,229 +74,150 @@ export default function AboutClient({
     startDate.setDate(startDate.getDate() - startDate.getDay());
 
     const curr = new Date(startDate);
-    const weeksArr = [];
-    let currentWeek = [];
-
+    const weeksArr: Date[][] = [];
+    let currentWeek: Date[] = [];
     while (curr <= endDate) {
       currentWeek.push(new Date(curr));
-      if (currentWeek.length === 7) {
-        weeksArr.push(currentWeek);
-        currentWeek = [];
-      }
+      if (currentWeek.length === 7) { weeksArr.push(currentWeek); currentWeek = []; }
       curr.setDate(curr.getDate() + 1);
     }
-    if (currentWeek.length > 0) weeksArr.push(currentWeek);
+    if (currentWeek.length) weeksArr.push(currentWeek);
 
     const map: Record<string, number> = {};
     activities.forEach(a => {
-      const d = new Date(a.date);
+      const d = parseSiteDate(a.date);
       if (!isNaN(d.getTime())) {
-        const dateKey = getLocalDateKey(d);
-        map[dateKey] = (map[dateKey] || 0) + 1;
+        const k = getLocalDateKey(d);
+        map[k] = (map[k] || 0) + 1;
       }
     });
-
     return { weeks: weeksArr, activityMap: map };
   }, [activities]);
 
-  // 热力图用主题强调色的渐进梯度，而不是原生饱和绿——
-  // 整站是纸张/印章主题，亮绿会显得像贴上去的色块。
   const getColorClass = (count: number) => {
-    if (count === 0) return 'bg-slate-200/70 dark:bg-white/10';
-    if (count === 1) return 'bg-[var(--accent-soft)]';
-    if (count === 2) return 'bg-[color-mix(in_oklab,var(--accent)_55%,var(--paper))]';
-    if (count === 3) return 'bg-[color-mix(in_oklab,var(--accent)_78%,var(--paper))]';
+    if (count === 0) return 'bg-[var(--paper-deep)] border border-[var(--rule)]';
+    if (count === 1) return 'bg-[color-mix(in_oklab,var(--accent)_28%,var(--paper))]';
+    if (count === 2) return 'bg-[color-mix(in_oklab,var(--accent)_52%,var(--paper))]';
+    if (count === 3) return 'bg-[color-mix(in_oklab,var(--accent)_76%,var(--paper))]';
     return 'bg-[var(--accent)]';
   };
 
-  const getTypeColor = (type: string) => {
-    switch(type) {
-      case '杂谈': return 'text-purple-600 dark:text-purple-400';
-      case '说说': return 'text-pink-600 dark:text-pink-400';
-      default: return 'text-slate-500 dark:text-slate-400';
-    }
-  };
-
   return (
-    <div className="paper-card rounded-2xl shadow-lg border border-[var(--card-border)] overflow-hidden transition-colors duration-700 relative">
-
-      <div className="px-5 sm:px-8 md:px-16 pb-10 md:pb-16 relative">
-        <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-lg overflow-hidden mt-3 md:mt-5 relative z-20 bg-white">
-          <Avatar src={siteConfig.avatarUrl} name={siteConfig.authorName} className="w-full h-full" />
+    <div className="w-full max-w-4xl mx-auto px-4 sm:px-8 relative">
+      <header className="pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border border-[var(--rule)] shrink-0 bg-[var(--card)]">
+              <Avatar src={siteConfig.avatarUrl} name={siteConfig.authorName} className="w-full h-full" />
+            </div>
+            <div>
+              <span className="ed-label">关于 · About</span>
+              <h1 className="ed-title mt-2 text-3xl sm:text-4xl">关于我</h1>
+              <p className="mt-1 text-xs sm:text-sm text-[var(--ink-soft)]">{siteConfig.authorName} · {siteConfig.bio}</p>
+            </div>
+          </div>
+          {headerAction}
         </div>
 
-        {/* 核心修复区：手机端排版优雅适配 */}
-        <div className="mt-4 md:mt-6 mb-6 md:mb-8 relative flex flex-col md:flex-row md:items-end justify-between gap-5 md:gap-4">
-          <div className="text-center md:text-left">
-            <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-1 md:mb-3 transition-colors duration-700">关于我</h1>
-            <p className="text-sm md:text-lg text-[var(--accent)] font-bold tracking-widest uppercase transition-colors duration-700">你好，我是 {siteConfig.authorName} · Hello World</p>
+        {coverImage && (
+          <div className="mt-6 w-full max-h-56 overflow-hidden rounded-[2px] border border-[var(--card-border)]">
+            <img src={coverImage} alt="" className="w-full h-full max-h-56 object-cover" />
           </div>
+        )}
 
-          <div className="flex items-center w-full md:w-auto gap-1 paper-card p-1 md:p-1.5 rounded-xl md:rounded-2xl shadow-inner border border-[var(--card-border)]">
-            <button
-              onClick={() => handleTabChange('intro')}
-              className={`flex-1 md:flex-none px-4 md:px-6 py-2 md:py-2 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-300 ${activeTab === 'intro' ? 'bg-[var(--accent)] text-white shadow-md' : 'text-slate-500 hover:text-[var(--accent)]'}`}
-            >
-              自我介绍
-            </button>
-            <button
-              onClick={() => handleTabChange('activity')}
-              className={`flex-1 md:flex-none px-4 md:px-6 py-2 md:py-2 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-300 ${activeTab === 'activity' ? 'bg-[var(--accent)] text-white shadow-md' : 'text-slate-500 hover:text-[var(--accent)]'}`}
-            >
-              近期更新
-            </button>
-          </div>
+        <div className="mt-6 flex items-center gap-6 border-b border-[var(--rule)]">
+          <button
+            onClick={() => handleTabChange('intro')}
+            className={`pb-2.5 text-sm font-sans font-bold border-b-2 transition-colors ${activeTab === 'intro' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--ink-soft)] hover:text-[var(--ink)]'}`}
+          >
+            自我介绍
+          </button>
+          <button
+            onClick={() => handleTabChange('activity')}
+            className={`pb-2.5 text-sm font-sans font-bold border-b-2 transition-colors ${activeTab === 'activity' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--ink-soft)] hover:text-[var(--ink)]'}`}
+          >
+            近期更新（{activities.length}）
+          </button>
         </div>
+      </header>
 
-        <div className="w-full h-px bg-slate-300/50 dark:bg-slate-700 mb-6 md:mb-8"></div>
-
-        <AnimatePresence mode="wait">
-          {activeTab === 'intro' && (
-            <motion.div key="intro" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
-              <div className="relative">
-                <div className="prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] transition-colors duration-200 leading-relaxed" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      {activeTab === 'intro' ? (
+        <div className="prose prose-slate dark:prose-invert prose-base md:prose-lg max-w-none text-[var(--ink)] leading-[1.95]" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      ) : (
+        <div className="mt-4">
+          <section className="pb-8 border-b border-[var(--rule)]">
+            <p className="text-xs font-sans font-bold text-[var(--ink-soft)] mb-4">过去一年写作与更新热力 · 共 {activities.length} 条公开记录</p>
+            <div className="flex gap-2">
+              <div className="flex flex-col shrink-0">
+                <div className="h-4 mb-1" />
+                <div className="flex flex-col gap-[3px] text-[9px] font-mono text-[var(--ink-faint)]">
+                  <div className="h-[11px] md:h-[12px]" />
+                  <div className="h-[11px] md:h-[12px] flex items-center">一</div>
+                  <div className="h-[11px] md:h-[12px]" />
+                  <div className="h-[11px] md:h-[12px] flex items-center">三</div>
+                  <div className="h-[11px] md:h-[12px]" />
+                  <div className="h-[11px] md:h-[12px] flex items-center">五</div>
+                  <div className="h-[11px] md:h-[12px]" />
+                </div>
               </div>
-                    </motion.div>
-          )}
-
-          {activeTab === 'activity' && (
-            <motion.div key="activity" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
-
-              <div className="mb-12 p-5 md:p-8 bg-slate-100/50 dark:bg-white/5 rounded-2xl border border-[var(--card-border)]">
-                <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-6 flex items-center gap-2">
-                  <Activity size={20} className="text-[var(--accent)]" />
-                  过去一年 {activities.length} 次记录 · Contributions in the last year
-                </h3>
-
-                <div className="flex gap-2">
-
-                  <div className="flex flex-col shrink-0">
-                    <div className="h-4 mb-1"></div>
-                    <div className="flex flex-col gap-[4px] text-[10px] text-slate-400">
-                      <div className="h-[11px] md:h-[13px]"></div>
-                      <div className="h-[11px] md:h-[13px] leading-none flex items-center">Mon</div>
-                      <div className="h-[11px] md:h-[13px]"></div>
-                      <div className="h-[11px] md:h-[13px] leading-none flex items-center">Wed</div>
-                      <div className="h-[11px] md:h-[13px]"></div>
-                      <div className="h-[11px] md:h-[13px] leading-none flex items-center">Fri</div>
-                      <div className="h-[11px] md:h-[13px]"></div>
-                    </div>
+              <div ref={heatmapScrollRef} className="flex-1 overflow-x-auto pb-3 custom-scrollbar">
+                <div className="min-w-[640px]">
+                  <div className="flex gap-[3px] text-[9px] font-mono text-[var(--ink-faint)] mb-1 h-4">
+                    {weeks.map((week, idx) => {
+                      const firstDay = week[0];
+                      return (
+                        <div key={idx} className="w-[11px] md:w-[12px] shrink-0 relative">
+                          {firstDay.getDate() <= 7 && (
+                            <span className="absolute left-0 whitespace-nowrap">{firstDay.getMonth() + 1}月</span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-
-                  <div ref={heatmapScrollRef} className="flex-1 overflow-x-auto pb-4 custom-scrollbar scroll-smooth relative">
-                    <div className="min-w-[700px]">
-
-                      <div className="flex gap-[4px] text-[10px] text-slate-400 mb-1 h-4">
-                        {weeks.map((week, idx) => {
-                          const firstDay = week[0];
-                          const isFirstWeekOfMonth = firstDay.getDate() <= 7;
+                  <div className="flex gap-[3px]">
+                    {weeks.map((week, i) => (
+                      <div key={i} className="flex flex-col gap-[3px]">
+                        {week.map((day, j) => {
+                          const count = activityMap[getLocalDateKey(day)] || 0;
                           return (
-                            <div key={idx} className="w-[11px] md:w-[13px] shrink-0 relative">
-                              {isFirstWeekOfMonth && (
-                                <span className="absolute left-0 whitespace-nowrap z-10">
-                                  {firstDay.toLocaleString('en-US', { month: 'short' })}
-                                </span>
-                              )}
-                            </div>
+                            <div
+                              key={j}
+                              title={`${getLocalDateKey(day)}: ${count} 条更新`}
+                              className={`w-[11px] h-[11px] md:w-[12px] md:h-[12px] rounded-[2px] ${getColorClass(count)}`}
+                            />
                           );
                         })}
                       </div>
-
-                      <div className="flex gap-[4px]">
-                        {weeks.map((week, i) => (
-                          <div key={i} className="flex flex-col gap-[4px]">
-                            {week.map((day, j) => {
-                              const dateKey = getLocalDateKey(day);
-                              const count = activityMap[dateKey] || 0;
-                              return (
-                                <div
-                                  key={j}
-                                  title={`${dateKey}: ${count} 次更新`}
-                                  className={`w-[11px] h-[11px] md:w-[13px] md:h-[13px] rounded-[3px] transition-colors duration-300 hover:ring-2 hover:ring-[var(--accent-soft)] ${getColorClass(count)}`}
-                                ></div>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
-
-                    </div>
+                    ))}
                   </div>
                 </div>
-                <div className="flex items-center justify-end gap-2 mt-2 text-[10px] md:text-xs font-bold text-slate-500">
-                  少
-                  <div className="w-[11px] h-[11px] rounded-[3px] bg-slate-200/70 dark:bg-white/10"></div>
-                  <div className="w-[11px] h-[11px] rounded-[3px] bg-[var(--accent-soft)]"></div>
-                  <div className="w-[11px] h-[11px] rounded-[3px] bg-[color-mix(in_oklab,var(--accent)_55%,var(--paper))]"></div>
-                  <div className="w-[11px] h-[11px] rounded-[3px] bg-[color-mix(in_oklab,var(--accent)_78%,var(--paper))]"></div>
-                  <div className="w-[11px] h-[11px] rounded-[3px] bg-[var(--accent)]"></div>
-                  多
-                </div>
               </div>
+            </div>
+          </section>
 
-              <div className="relative pl-6 md:pl-8 border-l-2 border-[color-mix(in_oklab,var(--accent)_20%,transparent)] dark:border-[var(--accent-soft)] space-y-6 md:space-y-8">
-                {activities.map((act, index) => {
-                  const isMoment = act.type === '说说';
-                  const targetUrl = isMoment ? '/moments' : act.url;
-
-                  return (
-                    <div key={index} className="relative group">
-                      <div className="absolute -left-[31px] md:-left-[39px] top-1/2 -translate-y-1/2 w-3 h-3 md:w-4 md:h-4 bg-white dark:bg-slate-800 border-2 border-[var(--accent)] rounded-full group-hover:scale-125 transition-transform duration-300 z-10"></div>
-
-                      <Link
-                        href={targetUrl}
-                        className="flex flex-col md:flex-row md:items-center gap-3 paper-card p-4 rounded-2xl border border-[var(--card-border)] shadow-sm hover:shadow-lg transition-all group-hover:-translate-y-1 cursor-pointer block relative overflow-hidden"
-                      >
-                        <div className="flex items-center gap-3 w-full md:w-auto">
-                          <Avatar src={siteConfig.avatarUrl} name={siteConfig.authorName} className="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-white dark:border-slate-700 shadow-sm shrink-0" />
-
-                          <div className="flex flex-col flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-black text-slate-800 dark:text-slate-200 text-sm">{siteConfig.authorName}</span>
-                              <span className={`text-xs font-bold ${getTypeColor(act.type)}`}>
-                                {isMoment ? '发了条说说' : '写了篇杂谈'}
-                              </span>
-                            </div>
-
-                            <div className="text-[10px] md:hidden font-mono text-slate-400 mt-0.5">
-                              {formatDateTime(act.date)}
-                            </div>
-                          </div>
-                        </div>
-
-                        {!isMoment && (
-                          <>
-                            <div className="hidden md:block w-px h-8 bg-slate-300 dark:bg-slate-600 mx-2 shrink-0"></div>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm md:text-base font-black text-slate-800 dark:text-white truncate group-hover:text-[var(--accent)] transition-colors">
-                                《{act.title}》
-                              </div>
-                            </div>
-                          </>
-                        )}
-
-                        {isMoment && (
-                          <div className="flex-1 hidden md:block"></div>
-                        )}
-
-                        <div className="hidden md:block text-[11px] font-mono text-slate-400 shrink-0 ml-auto bg-slate-100 px-2 py-1 rounded-md">
-                          {formatDateTime(act.date)}
-                        </div>
-                      </Link>
+          <section className="mt-6">
+            {activities.length === 0 ? (
+              <p className="py-12 text-center text-sm text-[var(--ink-faint)]">暂无公开更新记录。</p>
+            ) : (
+              <div className="flex flex-col">
+                {activities.slice(0, 50).map((act, idx) => (
+                  <Link
+                    key={`${act.id}-${idx}`}
+                    href={act.type === '说说' ? (momentLinkOverride || '/moments') : act.url}
+                    className="group py-3.5 border-b border-[var(--rule)] flex items-baseline justify-between gap-4 hover:text-[var(--accent)] transition-colors"
+                  >
+                    <div className="flex items-baseline gap-3 min-w-0">
+                      <span className="text-[11px] font-sans text-[var(--ink-faint)] shrink-0">{act.type}</span>
+                      <span className="text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors truncate">{act.title}</span>
                     </div>
-                  );
-                })}
-
-                {activities.length === 0 && (
-                  <div className="text-slate-500 text-sm font-bold">暂无活动记录</div>
-                )}
+                    <span className="font-mono text-xs text-[var(--ink-faint)] shrink-0 hidden sm:inline">{formatDateTime(act.date)}</span>
+                  </Link>
+                ))}
               </div>
-
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-      </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

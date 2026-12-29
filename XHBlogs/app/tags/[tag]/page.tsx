@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { collectTags } from '../../../lib/tags-data';
 import { siteConfig } from '../../../siteConfig';
+import { parseSiteDate } from '../../../lib/datetime';
 
 export async function generateStaticParams() {
-  return Array.from(collectTags().keys()).map((tag) => ({
-    tag: encodeURIComponent(tag),
-  }));
+  return Array.from(collectTags().keys()).map((tag) => ({ tag: encodeURIComponent(tag) }));
 }
+
 export async function generateMetadata({ params }: { params: Promise<{ tag: string }> }) {
   const { tag } = await params;
   const name = decodeURIComponent(tag);
@@ -20,35 +20,29 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
 export default async function TagDetailPage({ params }: { params: Promise<{ tag: string }> }) {
   const resolved = await params;
   const tag = decodeURIComponent(resolved.tag);
-  const posts = collectTags().get(tag) || [];
+  const posts = (collectTags().get(tag) || []).slice().sort((a, b) => parseSiteDate(b.date).getTime() - parseSiteDate(a.date).getTime());
 
   return (
-    <div className="w-[95%] md:w-[90%] max-w-4xl mx-auto mt-24 md:mt-28 pb-20 relative z-10">
-      <div className="mb-10">
-        <Link href="/tags" className="text-xs font-black uppercase tracking-widest text-slate-400 hover:text-[var(--accent)] transition-colors">← 全部标签</Link>
-        <h1 className="mt-3 text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-          <span className="text-[var(--accent)]">#</span> {tag}
-        </h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 font-medium">{posts.length} 篇杂谈</p>
-      </div>
+    <div className="w-full max-w-4xl mx-auto px-4 sm:px-8 pt-24 md:pt-28 pb-16 relative z-10">
+      <header className="pb-5">
+        <Link href="/tags" className="font-sans text-xs text-[var(--accent)] hover:underline underline-offset-4">← 全部标签索引</Link>
+        <h1 className="ed-title mt-3 text-3xl sm:text-5xl"><span className="text-[var(--accent)]">#</span> {tag}</h1>
+        <p className="mt-3 text-sm text-[var(--ink-soft)]">共 {posts.length} 篇相关杂谈</p>
+      </header>
+      <div className="h-[2px] bg-[var(--ink)] w-full" />
 
       {posts.length === 0 ? (
-        <div className="text-center py-20 rounded-2xl paper-card border border-[var(--card-border)]">
-          <p className="text-slate-500 dark:text-slate-400 font-bold">这个标签下暂时没有内容</p>
-        </div>
+        <div className="py-16 text-center border-b border-[var(--rule)] text-sm text-[var(--ink-soft)]">这个标签下暂时没有公开内容</div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="mt-6 flex flex-col">
           {posts.map((p) => (
             <Link
               key={p.slug}
               href={`/chatter/${p.slug}`}
-              className="group flex items-center justify-between gap-4 border-b border-[var(--rule)] py-4 px-1 hover:px-3 transition-all"
+              className="group py-4 border-b border-[var(--rule)] flex items-baseline justify-between gap-6 hover:bg-[color-mix(in_oklab,var(--paper-deep)_55%,transparent)] sm:-mx-3 sm:px-3 transition-colors"
             >
-              <div className="min-w-0">
-                <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 line-clamp-1 group-hover:text-[var(--accent)] transition-colors">{p.title}</h2>
-                <p className="text-[11px] text-slate-400 font-bold mt-1 font-mono">{String(p.date).split(/[ T]/)[0].replace(/-/g, '.')}</p>
-              </div>
-              <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-[var(--accent)] opacity-0 group-hover:opacity-100 transition-opacity">阅读 →</span>
+              <h2 className="text-base sm:text-lg font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">{p.title}</h2>
+              <span className="font-mono text-xs text-[var(--ink-faint)] shrink-0">{String(p.date).split(/[ T]/)[0].replace(/-/g, '.')}</span>
             </Link>
           ))}
         </div>

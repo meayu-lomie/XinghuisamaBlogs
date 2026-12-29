@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             initial={{ opacity: 0, y: -50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -50, scale: 0.9 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[9999] px-5 py-3 rounded-2xl shadow-lg flex items-center gap-3 paper-card-strong border border-[var(--card-border)] border-l-[3px]"
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-[9999] px-5 py-3 rounded-md shadow-lg flex items-center gap-3 paper-card-strong border border-[var(--card-border)] border-l-[3px]"
             style={{
               // 纸面卡片 + 左侧一道语义色条：比整块饱和底色更贴合纸张主题
               borderLeftColor:

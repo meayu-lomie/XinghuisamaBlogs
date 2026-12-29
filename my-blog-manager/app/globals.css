@@ -3,6 +3,61 @@
 /* 1. 声明暗黑模式变体 */
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+  :root {
+    --font-reading: var(--font-serif), "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", "STSong", serif;
+  }
+}
+
+/* ========================================================
+   3. 基础环境
+   ======================================================== */
+@layer base {
+  :root {
+    --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+  }
+
+  body {
+    font-family: var(--font-serif);
+    background-color: var(--paper);
+    color: var(--ink);
+    @apply transition-colors duration-300;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+
+  h1, h2, h3, h4 {
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .dark .prose {
+    --tw-prose-body: var(--ink);
+    --tw-prose-headings: var(--ink);
+    --tw-prose-links: var(--accent);
+  }
+
+  html, body {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+/* 纸张纤维纹理（纯 CSS，无外部图片） */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    mix-blend-mode: var(--paper-grain-blend);
+    opacity: var(--paper-grain-opacity);
+  }
+}
+
+/* [SYNCED-FROM-XHBLOGS:DO-NOT-EDIT-START] 以下共用块由 scripts/sync-theme-css.py 从 XHBlogs/app/globals.css 同步，请勿手改 */
 /* ========================================================
    2. 纸张主题变量层
    单一主题：宣纸 × 昼夜（2026-11-19 起手帐版式下线），
@@ -58,7 +113,7 @@
 
 
 /* ========================================================
-   2b. 色板重映射：Tailwind 强调色族 → 印章红
+   2b. 色板重映射：Tailwind 强调色族 → 青黛
    --------------------------------------------------------
    Tailwind v4 把 bg-indigo-500 编译为 var(--color-indigo-500)，
    把 bg-indigo-500/5 编译为 color-mix(... var(--color-indigo-500) 5% ...)。
@@ -318,63 +373,6 @@
   --color-slate-950: color-mix(in oklab, var(--card) 55%, #000);
 }
 
-
-/* 正文字体统一走完整衬线栈（next/font 注入的 --font-serif + 中文衬线），与博客端保持一致 */
-html {
-  --font-reading: var(--font-serif), "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", "STSong", serif;
-}
-.font-serif {
-  font-family: var(--font-reading) !important;
-}
-
-/* ========================================================
-   3. 基础环境
-   ======================================================== */
-@layer base {
-  :root {
-    --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
-  }
-
-  body {
-    font-family: var(--font-serif);
-    background-color: var(--paper);
-    color: var(--ink);
-    @apply transition-colors duration-300;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-
-  h1, h2, h3, h4 {
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
-
-  .dark .prose {
-    --tw-prose-body: var(--ink);
-    --tw-prose-headings: var(--ink);
-    --tw-prose-links: var(--accent);
-  }
-
-  html, body {
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-/* 纸张纤维纹理（纯 CSS，无外部图片） */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-    mix-blend-mode: var(--paper-grain-blend);
-    opacity: var(--paper-grain-opacity);
-  }
-}
-
 /* ========================================================
    4. 纸张化：清除玻璃拟态
    原项目在 31 个文件里用了 96 处 backdrop-blur 与 121 处半透明白卡片。
@@ -496,7 +494,7 @@ html {
   color: var(--ink-faint) !important;
 }
 
-/* —— 强调色实心块上的文字（背景已由色板重映射为印章红） —— */
+/* —— 强调色实心块上的文字（背景已由色板重映射为青黛） —— */
 [class~="bg-indigo-500"] [class~="text-white"],
 [class~="bg-indigo-600"] [class~="text-white"],
 [class~="bg-pink-500"] [class~="text-white"],
@@ -619,6 +617,16 @@ textarea::placeholder {
   box-shadow: var(--card-shadow);
 }
 
+/* 纸片阴影归一：paper-card / paper-card-strong 上仍叠着 Tailwind shadow-md/lg/xl/2xl
+   （Material 浮起阴影），与纸片压在背景上的设计冲突。这里把静态阴影压回纸张薄边；
+   hover:shadow-* 与灯箱/弹窗等非 paper-card 覆盖层不受影响，仍保留强阴影做层级。 */
+.paper-card[class*="shadow-"], .paper-card-strong[class*="shadow-"] {
+  box-shadow: var(--card-shadow) !important;
+}
+.paper-card[class*="hover:shadow-"]:hover, .paper-card-strong[class*="hover:shadow-"]:hover {
+  box-shadow: var(--card-shadow-hover) !important;
+}
+
 /* 古风两端渐隐细墨线 */
 @utility rule-fade {
   height: 1px;
@@ -631,7 +639,7 @@ textarea::placeholder {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-sans, inherit);
+  font-family: var(--font-geist-sans, system-ui, sans-serif);
   font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.24em;
@@ -647,7 +655,7 @@ textarea::placeholder {
   }
 }
 @utility ed-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-reading);
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.12;
@@ -730,15 +738,17 @@ textarea::placeholder {
   &:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in oklab, var(--accent) 6%, transparent); }
 }
 
-.article-body .prose > p:first-child::first-letter,
-.article-body.prose > p:first-child::first-letter {
-  font-size: 2.6em;
-  font-weight: 900;
-  color: var(--accent);
-  float: left;
-  line-height: 1.1;
-  padding-right: 0.12em;
-  padding-top: 0.04em;
+/* 正文字体统一走 --font-reading（含中文字体栈），避免 Tailwind 默认 font-serif 把正文退回纯英文衬线栈 */
+.font-serif {
+  font-family: var(--font-reading) !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+#article-content :where(h1, h2, h3) {
+  scroll-margin-top: 88px;
 }
 
 @utility seal-mark {
@@ -803,7 +813,7 @@ textarea::placeholder {
 .prose ol ol, .prose ul ol { list-style-type: lower-alpha; }
 .prose del { text-decoration-color: inherit; opacity: 0.6; }
 
-/* 链接：印章红下划线，hover 变实线并加浅底 */
+/* 链接：青黛下划线，hover 变实线并加浅底 */
 .prose a {
   color: var(--accent);
   text-decoration: none;
@@ -824,14 +834,14 @@ textarea::placeholder {
   background-color: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
-/* 引用块：左侧印章红细线 + 微透底，圆角收敛到纸张尺度 */
+/* 引用块：左侧青黛细线 + 微透底，圆角收敛到纸张尺度 */
 .prose blockquote {
   border-left: 3px solid var(--accent);
   background-color: color-mix(in srgb, var(--paper-deep) 65%, transparent);
   padding: 1rem 1.5rem;
   margin: 1.5rem 0;
-  border-radius: 0 0.5rem 0.5rem 0;
-  font-style: italic;
+  border-radius: 2px;
+  font-style: normal;
   color: var(--ink-soft);
 }
 .prose blockquote p { margin: 0; color: inherit; }
@@ -847,7 +857,7 @@ textarea::placeholder {
   background-color: var(--code-bg);
   color: var(--code-fg);
   padding: 1rem;
-  border-radius: 0.75rem;
+  border-radius: 6px;
   overflow-x: auto;
   margin-top: 1rem;
   margin-bottom: 1rem;
@@ -866,7 +876,7 @@ textarea::placeholder {
 }
 .prose code::before,
 .prose code::after { content: none; }
-/* 行内代码：印章红微底 */
+/* 行内代码：青黛微底 */
 .prose p code,
 .prose li code {
   background-color: color-mix(in srgb, var(--accent) 10%, transparent);
@@ -907,7 +917,7 @@ textarea::placeholder {
   line-height: 1.6;
   color: var(--ink-faint);
   letter-spacing: 0.02em;
-  font-family: var(--font-serif);
+  font-family: var(--font-reading);
 }
 
 /* 代码高亮配色（Atom One Dark 色板，仅用于深色代码块内部） */
@@ -956,13 +966,13 @@ textarea::placeholder {
   }
   .prose h2 { font-size: 1.9rem; margin-bottom: 1.5rem; margin-top: 2rem; }
   .prose h3 { font-size: 1.4rem; margin-bottom: 1rem; }
-  .prose p { font-size: 1.05rem; line-height: 1.85; }
-  .prose ul, .prose ol { padding-left: 2rem; font-size: 1rem; }
+  .prose p { font-size: 1.0625rem; line-height: 1.95; }
+  .prose ul, .prose ol { padding-left: 2rem; font-size: 1.0625rem; }
   .prose pre {
     padding: 1.25rem;
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
-    border-radius: 0.875rem;
+    border-radius: 6px;
   }
   .prose pre code { font-size: 0.9em; }
   .prose p code, .prose li code {
@@ -972,6 +982,7 @@ textarea::placeholder {
   }
   .prose img { margin: 2rem auto; border-radius: 0.75rem; }
 }
+/* [SYNCED-FROM-XHBLOGS:DO-NOT-EDIT-END] */
 
 /* ========================================================
    9. 页面切换入场动画
@@ -1154,25 +1165,3 @@ select:focus-visible {
   [data-photo-caption] p,
   [data-photo-caption] span { transform: none !important; }
 }
-/* ============================================================
-   编辑器「预览成稿」样式：与博客端 XHBlogs/app/chatter/[slug] 正文规则对齐
-   ============================================================ */
-.preview-article { font-family: var(--font-reading); color: var(--ink); line-height: 1.95; font-size: 17px; }
-.preview-article p { margin: 0 0 1.2em; font-size: 17px; line-height: 1.95; color: var(--ink); }
-.preview-article h1 { font-size: 1.8rem; font-weight: 900; margin: 1.8rem 0 0.9rem; line-height: 1.3; color: var(--ink); }
-.preview-article h2 { font-size: 1.45rem; font-weight: 800; margin: 1.6rem 0 0.8rem; line-height: 1.35; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 0.75rem; }
-.preview-article h3 { font-size: 1.2rem; font-weight: 700; margin: 1.3rem 0 0.6rem; line-height: 1.4; color: var(--ink); }
-.preview-article ul, .preview-article ol { padding-left: 1.5rem; font-size: 1.0625rem; margin: 0 0 1.2em; }
-.preview-article ul { list-style: disc; }
-.preview-article ol { list-style: decimal; }
-.preview-article li { margin-bottom: 0.5rem; }
-.preview-article a { color: var(--accent); border-bottom: 1px dashed var(--accent); font-weight: 600; text-decoration: none; }
-.preview-article blockquote { border-left: 3px solid var(--accent); background-color: color-mix(in srgb, var(--paper-deep) 65%, transparent); padding: 0.8rem 1.2rem; margin: 1.4rem 0; border-radius: 2px; color: var(--ink-soft); font-style: normal; }
-.preview-article pre { background-color: var(--code-bg); color: var(--code-fg); padding: 1rem; border-radius: 6px; overflow-x: auto; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.86rem; line-height: 1.7; margin: 1.2rem 0; }
-.preview-article pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
-.preview-article code { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.86em; background-color: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
-.preview-article table { width: 100%; border-collapse: collapse; margin: 1.4rem 0; font-size: 0.88rem; display: block; overflow-x: auto; }
-.preview-article th, .preview-article td { border: 1px solid var(--card-border); padding: 0.5rem 0.75rem; text-align: left; }
-.preview-article th { background-color: var(--paper-deep); font-weight: 700; }
-.preview-article img { max-width: 100%; height: auto; display: block; margin: 1.4rem auto; border-radius: 3px; }
-.preview-article blockquote p::before, .preview-article blockquote p::after { content: none; }

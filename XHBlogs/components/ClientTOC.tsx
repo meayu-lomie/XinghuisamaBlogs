@@ -55,8 +55,8 @@ export default function ClientTOC({ toc }: { toc: TocItem[] }) {
   const minLevel = Math.min(...toc.map((t) => t.level));
 
   return (
-    <nav aria-label="文章目录" className="hidden lg:block rounded-md p-5 border border-[var(--card-border)] bg-[var(--card)]">
-      <div className="font-bold text-[var(--ink)] mb-4 border-l-[3px] border-[var(--accent)] pl-2.5 text-sm tracking-widest flex items-center justify-between">
+    <nav aria-label="文章目录" className="hidden lg:block pl-4 border-l-2 border-[var(--rule)]">
+      <div className="font-bold text-[var(--ink)] mb-4 text-[var(--ink)] text-sm tracking-widest flex items-center justify-between">
         <span>目录</span>
         {hasSub && (
           <button

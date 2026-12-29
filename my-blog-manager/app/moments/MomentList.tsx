@@ -335,8 +335,8 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
     if (count === 1) {
       return (
         <div className="mt-8 flex justify-center w-full">
-          <div onClick={() => setLightbox({ images, index: 0 })} className="max-w-[280px] overflow-hidden rounded-2xl border border-slate-200/50 shadow-md cursor-zoom-in group">
-            <img src={images[0]} alt="moment" className="w-full h-auto max-h-[400px] object-contain group-hover:scale-105 transition-transform duration-500" />
+          <div onClick={() => setLightbox({ images, index: 0 })} className="max-w-[280px] overflow-hidden rounded-md border border-slate-200/50 shadow-md cursor-zoom-in group">
+            <img src={images[0]} alt="moment" className="w-full h-auto max-h-[400px] object-contain group-hover:opacity-95 transition-transform duration-500" />
           </div>
         </div>
       );
@@ -352,7 +352,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
             const isLastVisible = idx === 8 && count > 9;
             return (
               <div key={idx} onClick={() => setLightbox({ images, index: idx })} className="group relative aspect-square overflow-hidden rounded-xl bg-slate-200/20 dark:bg-slate-700/20 border border-slate-200/50 cursor-zoom-in">
-                <img src={src} alt="moment" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <img src={src} alt="moment" className="absolute inset-0 w-full h-full object-cover group-hover:opacity-95 transition-transform duration-500" />
                 {isLastVisible && (
                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white">
                     <span className="text-xl font-black">+{count - 9}</span>
@@ -375,11 +375,11 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.4, type: 'spring', stiffness: 100 }}
-      className="flex flex-col paper-card rounded-2xl shadow-md border border-[var(--card-border)] p-8 md:p-10 transition-shadow hover:shadow-2xl overflow-hidden relative group w-full"
+      className="flex flex-col paper-card rounded-md shadow-md border border-[var(--card-border)] p-8 md:p-10 transition-shadow hover:shadow-2xl overflow-hidden relative group w-full"
     >
       {/* 霓虹队列状态提示 */}
       {moment.isPending && (
-        <div className="absolute top-0 left-0 w-full bg-amber-500/10 text-amber-600 dark:text-amber-400 py-1.5 flex justify-center items-center gap-2 text-[10px] font-black tracking-widest uppercase border-b border-amber-500/20 z-10">
+        <div className="absolute top-0 left-0 w-full bg-[color-mix(in_oklab,var(--accent)_8%,transparent)] text-amber-600 dark:text-amber-400 py-1.5 flex justify-center items-center gap-2 text-[10px] font-black tracking-widest uppercase border-b border-[var(--accent-soft)] z-10">
           <Clock size={12} className="animate-pulse" /> 等待更新至本地
         </div>
       )}
@@ -390,7 +390,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
           <button
             onClick={() => handleEditClick(moment)}
             title="编辑说说"
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-[var(--accent)] hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm"
+            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-[var(--ink-faint)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm"
           >
             <Edit3 size={14} />
           </button>
@@ -398,29 +398,29 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
         <button
           onClick={() => handleDeleteClick(moment)}
           title="删除说说"
-          className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-red-500 hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm"
+          className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-[var(--ink-faint)] hover:bg-red-500 hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm"
         >
           <Trash2 size={14} />
         </button>
       </div>
 
       <div className={`flex items-center gap-4 mb-8 pb-6 border-b border-slate-200/50 dark:border-slate-700/50 relative ${moment.isPending ? 'mt-4' : ''}`}>
-        <div className="w-14 h-14 shrink-0 rounded-2xl overflow-hidden shadow-md border-2 border-white dark:border-slate-700">
+        <div className="w-14 h-14 shrink-0 rounded-md overflow-hidden shadow-md border-2 border-white dark:border-slate-700">
           {avatarUrl ? <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center bg-[var(--accent)] text-white font-black">{authorName.charAt(0)}</div>}
         </div>
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-black text-[var(--accent)] tracking-wide">{authorName}</h3>
             {moment.isPrivate && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
+              <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-600 dark:text-amber-400 bg-[color-mix(in_oklab,var(--accent)_8%,transparent)] px-2 py-0.5 rounded-lg border border-[var(--accent-soft)]">
                 <Lock size={10} /> 私密
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-slate-400 font-bold mt-1"><Clock size={12} /> {timeAgo(moment.date)}</div>
+          <div className="flex items-center gap-2 text-[11px] text-[var(--ink-faint)] font-bold mt-1"><Clock size={12} /> {timeAgo(moment.date)}</div>
         </div>
       </div>
-      <p className="text-slate-800 dark:text-slate-200 text-[16px] leading-relaxed whitespace-pre-wrap font-medium break-words">{moment.content}</p>
+      <p className="text-[var(--ink)] text-[16px] leading-relaxed whitespace-pre-wrap font-medium break-words">{moment.content}</p>
 
       {renderImages(moment.images ?? [])}
 
@@ -436,8 +436,8 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
     <div className="w-[90%] max-w-6xl mx-auto py-10 mt-28 relative z-10 flex-1 flex flex-col min-h-[85vh]">
 
       <div className="mb-14 text-center relative">
-        <motion.h1 initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tighter">说说</motion.h1>
-        <p className="text-slate-500 dark:text-slate-400 font-medium italic opacity-80 flex items-center justify-center gap-2">
+        <motion.h1 initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-5xl font-black text-[var(--ink)] mb-4 tracking-tighter">说说</motion.h1>
+        <p className="text-[var(--ink-soft)] font-medium italic opacity-80 flex items-center justify-center gap-2">
           <Sparkles size={14} className="text-[var(--accent)]" /> “ 随手记下的日常 ”
         </p>
       </div>
@@ -445,7 +445,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
       <div className="mb-16 flex flex-col items-center gap-8">
         <button
           onClick={handleOpenCreate}
-          className="group relative px-10 py-3.5 bg-[var(--accent)] rounded-xl shadow-md text-white font-black text-sm hover:bg-[var(--accent)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 overflow-hidden"
+          className="group relative px-10 py-3.5 bg-[var(--accent)] rounded-xl shadow-md text-white font-black text-sm hover:bg-[var(--accent)]  transition-all duration-300 flex items-center gap-2 overflow-hidden"
         >
           {/* hover 轻微压暗而非提亮，保证浅色主题下白字始终可读 */}
           <div className="absolute inset-0 bg-black/15 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
@@ -454,11 +454,11 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
         </button>
 
         <div className="relative w-full max-w-lg group">
-          <Search className="w-6 h-6 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[var(--accent)] transition-colors z-20 pointer-events-none" />
-          <input type="text" placeholder="搜索说说..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full paper-card border border-[var(--card-border)] rounded-2xl px-6 py-4 pl-14 text-slate-800 dark:text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium relative z-10" />
+          <Search className="w-6 h-6 absolute left-5 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] group-focus-within:text-[var(--accent)] transition-colors z-20 pointer-events-none" />
+          <input type="text" placeholder="搜索说说..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full paper-card border border-[var(--card-border)] rounded-md px-6 py-4 pl-14 text-[var(--ink)] shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium relative z-10" />
         </div>
 
-        <div className="flex paper-card p-1.5 rounded-2xl border border-[var(--card-border)] shadow-sm relative z-10">
+        <div className="flex paper-card p-1.5 rounded-md border border-[var(--card-border)] shadow-sm relative z-10">
           <button onClick={() => setSortOrder('desc')} className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-black transition-all duration-300 ${sortOrder === 'desc' ? 'bg-[var(--accent)] text-white shadow-lg scale-105' : 'text-slate-500 hover:text-[var(--accent)]'}`}>
             <ArrowDownAZ size={14} /> 最新
           </button>
@@ -487,9 +487,9 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
           </div>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center py-24 min-h-[450px]">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center text-center px-10 py-20 paper-card rounded-2xl border border-[var(--card-border)] shadow-lg max-w-lg w-full mx-auto">
-              <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4 tracking-tight">{searchQuery ? "没找到相关记忆" : "还没有说说"}</h2>
-              <p className="text-slate-500 dark:text-slate-400 font-medium text-lg leading-relaxed px-4">{searchQuery ? `换个关键词再试试` : `还没有说说，去写下第一条吧`}</p>
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center text-center px-10 py-20 paper-card rounded-md border border-[var(--card-border)] shadow-lg max-w-lg w-full mx-auto">
+              <h2 className="text-3xl font-black text-[var(--ink)] mb-4 tracking-tight">{searchQuery ? "没找到相关记忆" : "还没有说说"}</h2>
+              <p className="text-[var(--ink-soft)] font-medium text-lg leading-relaxed px-4">{searchQuery ? `换个关键词再试试` : `还没有说说，去写下第一条吧`}</p>
             </motion.div>
           </div>
         )}
@@ -506,7 +506,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
 
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-xl paper-card-strong rounded-2xl shadow-lg border border-[var(--card-border)] p-6 md:p-7 flex flex-col max-h-[90vh] overflow-y-auto custom-scrollbar"
+              className="relative w-full max-w-xl paper-card-strong rounded-md shadow-lg border border-[var(--card-border)] p-6 md:p-7 flex flex-col max-h-[90vh] overflow-y-auto custom-scrollbar"
             >
               <div className="flex justify-between items-center mb-5">
                 <h2 className="text-lg font-black text-[var(--ink)] flex items-center gap-2">
@@ -516,7 +516,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
                   onClick={() => setIsPublishOpen(false)}
                   aria-label="关闭"
                   title="关闭"
-                  className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--ink-faint)] hover:text-red-500 hover:bg-[var(--paper-deep)] transition-colors"
+                  className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--ink-faint)] hover:text-[var(--danger)] hover:bg-[var(--paper-deep)] transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -526,7 +526,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
                 value={newMoment.content}
                 onChange={(e) => setNewMoment(prev => ({...prev, content: e.target.value}))}
                 placeholder="这一刻的想法…"
-                className="w-full paper-card rounded-2xl p-4 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]/40 min-h-[110px] resize-none mb-3 leading-relaxed custom-scrollbar"
+                className="w-full paper-card rounded-md p-4 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]/40 min-h-[110px] resize-none mb-3 leading-relaxed custom-scrollbar"
               />
 
               {/* AI 润色：结果进对照面板，可改后再应用 */}
@@ -549,7 +549,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
 
               {/* 润色对照面板：左原文右结果，结果可直接编辑后再应用 */}
               {polishOpen && (
-                <div className="mb-5 rounded-2xl border border-[var(--card-border)] paper-card p-4">
+                <div className="mb-5 rounded-md border border-[var(--card-border)] paper-card p-4">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs font-black text-[var(--ink)]">润色对照</span>
                     <button
@@ -609,13 +609,13 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
 
               <div className="flex items-center gap-4 mb-6">
                 <div className="relative flex-1 group">
-                  <MapPin className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[var(--accent)] transition-colors" />
+                  <MapPin className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] group-focus-within:text-[var(--accent)] transition-colors" />
                   <input
                     type="text"
                     placeholder="所在位置（可选）"
                     value={newMoment.location}
                     onChange={(e) => setNewMoment(prev => ({...prev, location: e.target.value}))}
-                    className="w-full paper-card border border-slate-200 dark:border-slate-700/50 rounded-2xl py-3 pl-12 pr-4 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                    className="w-full paper-card border border-slate-200 dark:border-slate-700/50 rounded-md py-3 pl-12 pr-4 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                   />
                 </div>
               </div>
@@ -626,7 +626,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`w-full border-2 border-dashed rounded-2xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
+                  className={`w-full border-2 border-dashed rounded-md p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
                     isDragging 
                       ? 'border-[var(--accent)] bg-[var(--paper-deep)]/50 dark:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)]' 
                       : 'border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -636,28 +636,28 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
                   {isUploading ? (
                     <Clock className="animate-spin text-[var(--accent)]" size={28} />
                   ) : (
-                    <ImageIcon className="text-slate-400" size={28} />
+                    <ImageIcon className="text-[var(--ink-faint)]" size={28} />
                   )}
-                  <span className="text-sm font-bold text-slate-500 dark:text-slate-400">
+                  <span className="text-sm font-bold text-[var(--ink-soft)]">
                     {isUploading ? '上传中…' : '点击或拖拽图片到这里'}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="relative flex-1 group">
-                    <LinkIcon className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[var(--accent)] transition-colors" />
+                    <LinkIcon className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] group-focus-within:text-[var(--accent)] transition-colors" />
                     <input
                       type="text"
                       placeholder="粘贴图片链接"
                       value={imageUrlInput}
                       onChange={(e) => setImageUrlInput(e.target.value)}
-                      className="w-full paper-card border border-slate-200 dark:border-slate-700/50 rounded-2xl py-3 pl-12 pr-4 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                      className="w-full paper-card border border-slate-200 dark:border-slate-700/50 rounded-md py-3 pl-12 pr-4 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                     />
                   </div>
                   <button
                     onClick={handleAddImageUrl}
                     disabled={!imageUrlInput.trim()}
-                    className="px-5 py-3 rounded-2xl bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] text-[var(--accent)] dark:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] dark:text-[var(--accent)] font-bold text-sm hover:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] dark:hover:bg-[var(--accent)]/30 transition-all disabled:opacity-50 shrink-0"
+                    className="px-5 py-3 rounded-md bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] text-[var(--accent)] dark:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] dark:text-[var(--accent)] font-bold text-sm hover:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] dark:hover:bg-[var(--accent)]/30 transition-all disabled:opacity-50 shrink-0"
                   >
                     添加
                   </button>
@@ -713,21 +713,21 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
               )}
 
               {/* 私密设置 */}
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer select-none mb-6 p-3 bg-black/5 dark:bg-white/5 rounded-xl border border-[var(--card-border)] hover:bg-black/10 transition-colors">
+              <label className="flex items-center gap-2 text-xs font-bold text-[var(--ink-soft)] cursor-pointer select-none mb-6 p-3 bg-black/5 dark:bg-white/5 rounded-xl border border-[var(--card-border)] hover:bg-black/10 transition-colors">
                 <input
                   type="checkbox"
                   checked={newMoment.isPrivate}
                   onChange={(e) => setNewMoment(prev => ({ ...prev, isPrivate: e.target.checked }))}
-                  className="w-4 h-4 rounded border-slate-300 text-amber-500 focus:ring-amber-400 cursor-pointer"
+                  className="w-4 h-4 rounded border-slate-300 text-[var(--accent)] focus:ring-amber-400 cursor-pointer"
                 />
-                <Lock size={14} className={newMoment.isPrivate ? "text-amber-500" : "text-slate-400"} />
+                <Lock size={14} className={newMoment.isPrivate ? "text-[var(--accent)]" : "text-[var(--ink-faint)]"} />
                 <span>仅自己可见（私密说说，博客前台完全隐藏）</span>
               </label>
 
               <div className="flex flex-col-reverse sm:flex-row gap-3 mt-auto pt-4 border-t border-[var(--rule)]">
                 <button
                   onClick={() => setIsPublishOpen(false)}
-                  className="sm:w-24 py-3 rounded-2xl paper-card text-[var(--ink-soft)] text-sm font-bold hover:shadow-md transition-all"
+                  className="sm:w-24 py-3 rounded-md paper-card text-[var(--ink-soft)] text-sm font-bold hover:shadow-md transition-all"
                 >
                   取消
                 </button>
@@ -735,7 +735,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
                 <button
                   onClick={handleQueueMoment}
                   disabled={isUploading || isSubmitting}
-                  className="sm:flex-1 py-3 px-4 rounded-2xl paper-card text-[var(--ink)] text-sm font-bold hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="sm:flex-1 py-3 px-4 rounded-md paper-card text-[var(--ink)] text-sm font-bold hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Send size={15} /> {isEditing ? '存入待保存' : '加入待保存'}
                 </button>
@@ -743,7 +743,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
                 <button
                   onClick={handleDirectPublish}
                   disabled={isUploading || isSubmitting}
-                  className="sm:flex-1 py-3 px-4 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent)] text-white text-sm font-black shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="sm:flex-1 py-3 px-4 rounded-md bg-[var(--accent)] hover:bg-[var(--accent)] text-white text-sm font-black shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? <Clock className="animate-spin" size={16} /> : <Zap size={16} />}
                   {isEditing ? '确认修改' : '立即发布'}
@@ -759,17 +759,17 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
         {deleteConfirmId && (
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDeleteConfirmId(null)} className="absolute inset-0 bg-slate-900/60" />
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-sm paper-card-strong rounded-2xl shadow-lg border border-[var(--card-border)] p-10 text-center">
-              <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <AlertTriangle className="text-red-500" size={32} />
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-sm paper-card-strong rounded-md shadow-lg border border-[var(--card-border)] p-10 text-center">
+              <div className="w-16 h-16 bg-red-500/10 rounded-md flex items-center justify-center mx-auto mb-6">
+                <AlertTriangle className="text-[var(--danger)]" size={32} />
               </div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">删除这条记忆？</h3>
+              <h3 className="text-xl font-black text-[var(--ink)] mb-2">删除这条记忆？</h3>
               <p className="text-sm text-slate-500 mb-8 leading-relaxed">
                 源文件将被删除<br />并且无法被找回。
               </p>
               <div className="flex gap-3">
-                <button onClick={() => setDeleteConfirmId(null)} disabled={isDeleting} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl text-xs font-black uppercase transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">取消</button>
-                <button onClick={executeDelete} disabled={isDeleting} className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white rounded-2xl text-xs font-black uppercase shadow-sm transition-all flex justify-center items-center">
+                <button onClick={() => setDeleteConfirmId(null)} disabled={isDeleting} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-[var(--ink-soft)] rounded-md text-xs font-black uppercase transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">取消</button>
+                <button onClick={executeDelete} disabled={isDeleting} className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white rounded-md text-xs font-black uppercase shadow-sm transition-all flex justify-center items-center">
                   {isDeleting ? <Clock className="animate-spin" size={16} /> : '确认删除'}
                 </button>
               </div>
@@ -792,7 +792,7 @@ export default function MomentList({ moments, authorName, avatarUrl }: { moments
               </>
             )}
             <motion.div key={lightbox.index} initial={{ opacity: 0, scale: 0.9, x: 50 }} animate={{ opacity: 1, scale: 1, x: 0 }} exit={{ opacity: 0, scale: 0.9, x: -50 }} className="relative w-full h-full flex flex-col items-center justify-center p-4 md:p-12 pointer-events-none">
-              <img src={lightbox.images[lightbox.index]} className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-[0_0_80px_rgba(0,0,0,0.5)] border border-[var(--card-border)]" alt="fullscreen" />
+              <img src={lightbox.images[lightbox.index]} className="max-w-full max-h-[85vh] object-contain rounded-md shadow-[0_0_80px_rgba(0,0,0,0.5)] border border-[var(--card-border)]" alt="fullscreen" />
               <div className="absolute bottom-10 px-5 py-2 rounded-full bg-white/5 text-white/70 text-xs font-black tracking-widest border border-[var(--card-border)]">
                 {lightbox.index + 1} / {lightbox.images.length}
               </div>

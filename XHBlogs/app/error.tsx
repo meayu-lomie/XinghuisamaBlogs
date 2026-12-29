@@ -1,12 +1,5 @@
 'use client';
 
-/**
- * 路由级错误边界。
- *
- * 页面在渲染/取数据阶段抛异常时会落到这里（例如某篇内容的 frontmatter
- * 解析失败）。默认的 Next.js 错误页是英文的，这里给一个中文的、
- * 可重试的兜底页面。
- */
 export default function Error({
   error,
   reset,
@@ -15,28 +8,18 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen relative flex items-center justify-center px-6">
+    <div className="min-h-screen relative flex items-center justify-center px-6 pt-16">
       <div className="max-w-md w-full text-center">
-        <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--ink-faint)] mb-4">
-          出错了
-        </p>
-        <h1 className="text-3xl md:text-4xl font-black text-[var(--ink)] mb-4">
-          这一页没能打开
-        </h1>
-        <p className="text-sm text-[var(--ink-soft)] leading-relaxed mb-3">
-          页面在加载时遇到了问题，可以重试一次。
-        </p>
+        <p className="ed-label justify-center">页面加载异常</p>
+        <h1 className="ed-title mt-4 text-3xl md:text-4xl">这一页没能打开</h1>
+        <p className="mt-4 text-sm text-[var(--ink-soft)] leading-relaxed">页面在渲染时遇到了问题，可以重试一次。</p>
         {error?.message && (
-          <p className="text-xs text-[var(--ink-faint)] font-mono break-all mb-8 px-3 py-2 rounded-xl bg-[var(--code-bg)] text-[var(--code-fg)]">
-            {error.message}
-          </p>
+          <p className="mt-5 text-xs font-mono break-all p-3 rounded-[2px] bg-[var(--code-bg)] text-[var(--code-fg)] text-left">{error.message}</p>
         )}
-        <button
-          onClick={reset}
-          className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-white text-sm font-black shadow-sm hover:bg-[var(--accent)] transition-colors"
-        >
-          重试
-        </button>
+        <div className="mt-8 flex items-center justify-center gap-6 font-sans text-sm font-bold">
+          <button onClick={reset} className="px-5 py-2 bg-[var(--accent)] text-white rounded-[2px] cursor-pointer">重试一次</button>
+          <a href="/" className="text-[var(--accent)] hover:underline underline-offset-4">返回首页</a>
+        </div>
       </div>
     </div>
   );

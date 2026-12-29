@@ -176,25 +176,34 @@ if __name__ == "__main__":
     standalone_dir = os.path.join(BASE_DIR, '.next', 'standalone')
     server_js = os.path.join(standalone_dir, 'server.js')
 
-    # 核心自适应逻辑：判断是“打包运行”还是“开发运行”
-    #
-    # 注意：standalone 产物可能残缺（例如构建被中断、或构建时服务正在运行
-    # 导致 EBUSY）。残缺时启动会「页面能开但静态资源全 404」，很难排查，
-    # 所以这里先校验产物完整性，不完整就退回 dev 模式并说明原因。
-    artifacts_ok, missing = check_standalone_artifacts()
-    if os.path.exists(server_js) and artifacts_ok:
+    # 运行模式铁律（2026-12-29 拍板方案甲）：
+    # 1) 源码目录运行 python launcher.py（日常开发）一律走 npm run dev 源码模式（支持 HMR 热更新、改代码即生效）；
+    #    除非显式传入 --prod 或设置 BLOG_PROD=1 想测试生产构建包。
+    # 2) PyInstaller 打包成 exe（sys.frozen=True）时固定走 standalone 生产包。
+    standalone_dir = os.path.join(BASE_DIR, '.next', 'standalone')
+    server_js = os.path.join(standalone_dir, 'server.js')
+    is_frozen = bool(getattr(sys, 'frozen', False))
+    want_prod = is_frozen or ('--prod' in sys.argv) or os.environ.get('BLOG_PROD') == '1'
+
+    use_standalone = False
+    if want_prod:
+        artifacts_ok, missing = check_standalone_artifacts()
+        if os.path.exists(server_js) and artifacts_ok:
+            use_standalone = True
+        else:
+            if os.path.exists(server_js):
+                print(f"[提示] 生产构建产物不完整，缺少：{', '.join(missing)}，已退回开发模式。可先运行 scripts\build-prod.bat 构建。")
+            elif not is_frozen:
+                print("[提示] 尚未构建生产产物（可先运行 scripts\build-prod.bat），已自动改用开发模式启动。")
+
+    if use_standalone:
         print("[生产模式] 启动 standalone 服务...")
-        # standalone 不自带 .next/static，缺了会让 chunk 全部 404
         sync_standalone_assets()
         env_vars["HOSTNAME"] = "127.0.0.1"
         frontend_process = subprocess.Popen(["node", "server.js"], cwd=standalone_dir, env=env_vars, shell=True)
         window_url = f"http://127.0.0.1:{frontend_port}"
     else:
-        if os.path.exists(server_js):
-            print(f"[提示] 生产构建产物不完整，缺少：{', '.join(missing)}")
-            print("[提示] 已自动改用开发模式启动；要恢复生产模式，请在管理端关闭后重新执行一次构建。")
-        else:
-            print("[开发模式] 未找到生产构建产物，使用开发模式启动...")
+        print("[开发模式] 使用 npm run dev 源码模式启动（改代码自动热更新）...")
         frontend_process = subprocess.Popen("npm run dev", shell=True, cwd=BASE_DIR, env=env_vars)
         window_url = f"http://localhost:{frontend_port}"
 

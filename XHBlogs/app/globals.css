@@ -58,7 +58,7 @@
 
 
 /* ========================================================
-   2b. 色板重映射：Tailwind 强调色族 → 藏青蓝
+   2b. 色板重映射：Tailwind 强调色族 → 青黛
    --------------------------------------------------------
    Tailwind v4 把 bg-indigo-500 编译为 var(--color-indigo-500)，
    把 bg-indigo-500/5 编译为 color-mix(... var(--color-indigo-500) 5% ...)。
@@ -491,7 +491,7 @@
   color: var(--ink-faint) !important;
 }
 
-/* —— 强调色实心块上的文字（背景已由色板重映射为藏青蓝） —— */
+/* —— 强调色实心块上的文字（背景已由色板重映射为青黛） —— */
 [class~="bg-indigo-500"] [class~="text-white"],
 [class~="bg-indigo-600"] [class~="text-white"],
 [class~="bg-pink-500"] [class~="text-white"],
@@ -810,7 +810,7 @@ html {
 .prose ol ol, .prose ul ol { list-style-type: lower-alpha; }
 .prose del { text-decoration-color: inherit; opacity: 0.6; }
 
-/* 链接：藏青蓝下划线，hover 变实线并加浅底 */
+/* 链接：青黛下划线，hover 变实线并加浅底 */
 .prose a {
   color: var(--accent);
   text-decoration: none;
@@ -831,7 +831,7 @@ html {
   background-color: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
-/* 引用块：左侧藏青蓝细线 + 微透底，圆角收敛到纸张尺度 */
+/* 引用块：左侧青黛细线 + 微透底，圆角收敛到纸张尺度 */
 .prose blockquote {
   border-left: 3px solid var(--accent);
   background-color: color-mix(in srgb, var(--paper-deep) 65%, transparent);
@@ -873,7 +873,7 @@ html {
 }
 .prose code::before,
 .prose code::after { content: none; }
-/* 行内代码：藏青蓝微底 */
+/* 行内代码：青黛微底 */
 .prose p code,
 .prose li code {
   background-color: color-mix(in srgb, var(--accent) 10%, transparent);
@@ -963,13 +963,13 @@ html {
   }
   .prose h2 { font-size: 1.9rem; margin-bottom: 1.5rem; margin-top: 2rem; }
   .prose h3 { font-size: 1.4rem; margin-bottom: 1rem; }
-  .prose p { font-size: 1.05rem; line-height: 1.85; }
-  .prose ul, .prose ol { padding-left: 2rem; font-size: 1rem; }
+  .prose p { font-size: 1.0625rem; line-height: 1.95; }
+  .prose ul, .prose ol { padding-left: 2rem; font-size: 1.0625rem; }
   .prose pre {
     padding: 1.25rem;
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
-    border-radius: 0.875rem;
+    border-radius: 6px;
   }
   .prose pre code { font-size: 0.9em; }
   .prose p code, .prose li code {

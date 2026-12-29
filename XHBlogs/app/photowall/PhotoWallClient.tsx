@@ -2,23 +2,22 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { albums, Album } from '../../data/albums';
-
-// 私密相册只在管理端可见，博客前台一律过滤（与说说/杂谈的私密机制一致）
-const publicAlbums = albums.filter(album => !album.private);
 import { useEscapeClose } from '../../lib/use-escape-close';
+
+const publicAlbums = albums.filter(album => !album.private);
 
 export default function PhotoWallClient() {
   const [currentAlbum, setCurrentAlbum] = useState<Album | null>(null);
-  const [lightbox, setLightbox] = useState<{ photos: {url: string, caption?: string}[], index: number } | null>(null);
+  const [lightbox, setLightbox] = useState<{ photos: { url: string; caption?: string }[]; index: number } | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeQuery, setActiveQuery] = useState('');
 
-  // 灯箱支持 Esc 关闭
   useEscapeClose(!!lightbox, () => setLightbox(null));
 
   const stepLightbox = (delta: number) => {
-    setLightbox((cur) => cur ? { ...cur, index: (cur.index + delta + cur.photos.length) % cur.photos.length } : cur);
+    setLightbox(cur => cur ? { ...cur, index: (cur.index + delta + cur.photos.length) % cur.photos.length } : cur);
   };
 
-  // 灯箱左右键切换（主流图库标配）
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -29,272 +28,151 @@ export default function PhotoWallClient() {
     return () => window.removeEventListener('keydown', onKey);
   }, [lightbox]);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeQuery, setActiveQuery] = useState('');
-  const [isTransitioning, setIsTransitioning] = useState(false);
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 搜索防抖的过渡态：先亮过渡、250ms 后由定时器落定
-    setIsTransitioning(true);
-
-    const timer = setTimeout(() => {
-      setActiveQuery(searchQuery.toLowerCase());
-      setIsTransitioning(false);
-    }, 250);
-
+    const timer = setTimeout(() => setActiveQuery(searchQuery.trim().toLowerCase()), 220);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
   const { matchedAlbums, matchedPhotos } = useMemo(() => {
-    if (!activeQuery) return { matchedAlbums: publicAlbums, matchedPhotos: [] };
-
-    const matchedAlbums = publicAlbums.filter(album =>
-      album.title.toLowerCase().includes(activeQuery) ||
-      album.description.toLowerCase().includes(activeQuery)
-    );
-
-    const matchedPhotos = publicAlbums.flatMap(album =>
-      album.photos.map(p => ({ ...p, albumName: album.title }))
-    ).filter(photo => photo.caption?.toLowerCase().includes(activeQuery));
-
+    if (!activeQuery) return { matchedAlbums: publicAlbums, matchedPhotos: [] as ({ url: string; caption?: string } & { albumName: string })[] };
+    const matchedAlbums = publicAlbums.filter(a => a.title.toLowerCase().includes(activeQuery) || a.description.toLowerCase().includes(activeQuery));
+    const matchedPhotos = publicAlbums.flatMap(a => a.photos.map(p => ({ ...p, albumName: a.title }))).filter(p => p.caption?.toLowerCase().includes(activeQuery));
     return { matchedAlbums, matchedPhotos };
   }, [activeQuery]);
 
+  const photoGridClass = 'columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4';
+  const photoItemClass = 'break-inside-avoid block w-full relative group overflow-hidden rounded-[2px] border border-[var(--card-border)] bg-[var(--paper-deep)] cursor-zoom-in text-left p-0';
+
   return (
-    <div className="min-h-screen relative pb-32">
+    <div className="min-h-screen relative pb-16">
+      <div className="w-full max-w-5xl mx-auto pt-24 md:pt-28 px-4 sm:px-8 relative z-10">
 
-      <div>
-        <div className="w-full max-w-7xl mx-auto mt-28 px-4 sm:px-10 relative z-10">
-
-          {!currentAlbum && (
-            <div className="animate-fade-in-up">
-              <div className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
-                <div>
-                  <h1 className="text-4xl md:text-5xl font-black text-[var(--ink)] tracking-widest mb-2 transition-colors duration-700">照片墙</h1>
-                  <div className="w-11 h-[3px] bg-[var(--accent)] rounded-full mb-3"></div>
-                  <p className="text-slate-600 dark:text-slate-400 font-medium tracking-wider transition-colors duration-700">随手拍下的一些照片</p>
-                </div>
-
-                <div className="relative w-full md:w-80 group">
-                  <svg className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 z-10 pointer-events-none text-slate-500 dark:text-slate-400 group-focus-within:text-[var(--accent)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  <input
-                    type="text"
-                    placeholder="搜索相册名或照片描述…"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-12 pl-12 pr-4 paper-card border border-[var(--card-border)] rounded-full text-sm text-slate-800 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] shadow-sm transition-all duration-700"
-                  />
-                </div>
+        {!currentAlbum && (
+          <div>
+            <header className="pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="ed-label">光影集 · Photos</span>
+                <h1 className="ed-title mt-3 text-4xl sm:text-5xl">照片墙</h1>
+                <p className="mt-3 text-sm text-[var(--ink-soft)]">随手拍下的片段与光影 · 共 {publicAlbums.length} 辑</p>
               </div>
+              <div className="flex items-center gap-2 border-b border-[var(--rule)] focus-within:border-[var(--accent)] py-1.5 w-full sm:w-64">
+                <svg className="w-3.5 h-3.5 text-[var(--ink-faint)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  type="text" placeholder="搜索相册或图注…" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent outline-none text-xs text-[var(--ink)] placeholder-[var(--ink-faint)] font-sans"
+                />
+              </div>
+            </header>
+            <div className="h-[2px] bg-[var(--ink)] w-full" />
 
-              <div className={`transition-opacity duration-300 ease-in-out ${isTransitioning ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-
-                {activeQuery && matchedPhotos.length > 0 && (
-                  <div className="mb-16">
-                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-6 flex items-center gap-2">
-                      <span className="w-2 h-6 bg-[var(--accent)] rounded-full"></span>
-                      匹配的照片 ({matchedPhotos.length})
-                    </h3>
-                    <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6">
-                      {matchedPhotos.map((photo, index) => (
-                        <div
-                          key={`search-photo-${index}`}
-                          onClick={() => setLightbox({ photos: matchedPhotos, index })}
-                          role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLightbox({ photos: matchedPhotos, index }); } }}
-                          className="break-inside-avoid relative group rounded-2xl overflow-hidden cursor-zoom-in shadow-lg bg-white/20 border border-[var(--card-border)] transition-transform duration-500 hover:scale-[1.02] hover:shadow-2xl"
-                        >
-                          <img src={photo.url} alt={photo.caption} className="w-full h-auto object-cover bg-[var(--paper-deep)] transform transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-                          <div data-photo-caption className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5">
-                            <span className="text-[var(--accent)] font-black text-[10px] tracking-widest uppercase mb-1 drop-shadow-md">{photo.albumName}</span>
-                            <p className="text-white font-medium text-sm drop-shadow-md translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{photo.caption}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+            <div className="mt-8">
+              {activeQuery && matchedPhotos.length > 0 && (
+                <section className="mb-12">
+                  <p className="text-xs font-sans font-bold tracking-widest text-[var(--ink-soft)] mb-4">匹配的照片 ({matchedPhotos.length})</p>
+                  <div className={photoGridClass}>
+                    {matchedPhotos.map((photo, i) => (
+                      <button key={`m-${i}`} type="button" onClick={() => setLightbox({ photos: matchedPhotos, index: i })} className={photoItemClass}>
+                        <img src={photo.url} alt={photo.caption || ''} loading="lazy" className="w-full h-auto block" />
+                        {photo.caption && <p className="mt-0 p-3 text-xs text-[var(--ink-soft)] text-left bg-[var(--card)]">{photo.caption}</p>}
+                      </button>
+                    ))}
                   </div>
-                )}
+                </section>
+              )}
 
-                {activeQuery && matchedAlbums.length > 0 && (
-                  <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-6 flex items-center gap-2">
-                    <span className="w-2 h-6 bg-purple-500 rounded-full"></span>
-                    相关相册 ({matchedAlbums.length})
-                  </h3>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-20 mt-10">
+              {matchedAlbums.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                   {matchedAlbums.map((album) => (
-                    <div
+                    <button
                       key={album.id}
+                      type="button"
                       onClick={() => { setSearchQuery(''); setCurrentAlbum(album); }}
-                      role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSearchQuery(''); setCurrentAlbum(album); } }}
-                      className="group cursor-pointer flex flex-col items-center"
+                      className="group text-left flex flex-col cursor-pointer"
                     >
-                      <div className="relative w-[85%] aspect-[4/3] mb-8">
-                        <div className="absolute inset-0 bg-slate-300 dark:bg-slate-700 rounded-[4px] shadow-md transform rotate-6 translate-x-4 translate-y-2 group-hover:rotate-12 group-hover:translate-x-8 transition-all duration-500 border-[6px] border-white dark:border-slate-200 overflow-hidden opacity-60">
-                           {album.photos[2] && <img loading="lazy" decoding="async" src={album.photos[2].url} className="w-full h-full object-cover bg-[var(--paper-deep)] grayscale blur-[2px]" alt="" />}
-                        </div>
-                        <div className="absolute inset-0 bg-slate-200 dark:bg-slate-600 rounded-[4px] shadow-lg transform -rotate-3 -translate-x-2 -translate-y-1 group-hover:-rotate-6 group-hover:-translate-x-6 transition-all duration-500 border-[6px] border-white dark:border-slate-200 overflow-hidden opacity-80 z-10">
-                           {album.photos[1] && <img loading="lazy" decoding="async" src={album.photos[1].url} className="w-full h-full object-cover bg-[var(--paper-deep)] grayscale-[50%]" alt="" />}
-                        </div>
-                        <div className="absolute inset-0 bg-white dark:bg-slate-200 rounded-[4px] shadow-lg border-[6px] border-white dark:border-slate-200 overflow-hidden z-20 transform group-hover:-translate-y-2 group-hover:scale-105 transition-all duration-500 relative">
-                          <img loading="lazy" decoding="async" src={album.cover} alt={album.title} className="w-full h-full object-cover bg-[var(--paper-deep)] transition-transform duration-700 group-hover:scale-105" />
-                          <div data-photo-caption className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5">
-                            <span className="text-white font-bold text-lg drop-shadow-md translate-y-2 group-hover:translate-y-0 transition-transform duration-500">{album.photos.length} 张照片</span>
-                            <span className="text-[var(--accent)] font-medium text-xs mt-1 drop-shadow-md translate-y-2 group-hover:translate-y-0 transition-transform duration-500 delay-75">点击展开 · Click to Open</span>
-                          </div>
-                        </div>
+                      <div className="w-full aspect-[4/3] overflow-hidden border border-[var(--card-border)] rounded-[2px] bg-[var(--paper-deep)]">
+                        {album.cover ? (
+                          <img src={album.cover} alt={album.title} loading="lazy" className="w-full h-full object-cover transition-opacity duration-300 group-hover:opacity-90" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-xs text-[var(--ink-faint)]">暂无封面</div>
+                        )}
                       </div>
-
-                      <div className="text-center px-4 w-full">
-                        <div className="flex items-center justify-center gap-2 mb-1">
-                          <h2 className="text-xl font-bold text-slate-900 dark:text-white transition-colors group-hover:text-[var(--accent)]">{album.title}</h2>
-                          <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 paper-card px-2 py-0.5 rounded-sm uppercase tracking-wider">{album.date}</span>
-                        </div>
-                        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-1">{album.description}</p>
+                      <div className="mt-3 flex items-baseline justify-between gap-2 w-full">
+                        <h2 className="text-lg font-black text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">{album.title}</h2>
+                        <span className="font-mono text-xs text-[var(--ink-faint)] shrink-0">{album.date}</span>
                       </div>
-                    </div>
+                      <p className="mt-1 text-xs text-[var(--ink-soft)] line-clamp-2">{album.description}</p>
+                      <span className="mt-2 text-[11px] font-sans text-[var(--accent)] font-medium">{album.photos.length} 张照片 · 展开查看 →</span>
+                    </button>
                   ))}
                 </div>
-
-                {activeQuery && matchedAlbums.length === 0 && matchedPhotos.length === 0 && (
-                  <div className="text-center py-20 text-slate-500 font-medium">
-                    没有找到相关照片
-                  </div>
-                )}
-
-                {!activeQuery && publicAlbums.length === 0 && (
-                  <div className="text-center py-24">
-                    <h2 className="text-xl md:text-2xl font-extrabold text-[var(--ink)] mb-2">还没有照片</h2>
-                    <p className="text-slate-500 font-medium text-sm">相册整理好就会放上来</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {currentAlbum && (
-            <div className="animate-fade-in-up">
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4 border-b border-slate-300/50 dark:border-slate-700/50 pb-6">
-                <div>
-                  <div className="flex items-center gap-4 mb-4">
-                    <button
-                      onClick={() => setCurrentAlbum(null)}
-                      className="group flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      <span className="paper-card p-1.5 rounded-lg border border-[var(--card-border)] shadow-sm group-hover:shadow-md transition-all">
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-                      </span>
-                      返回照片墙
-                    </button>
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
-                    <span className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{currentAlbum.date}</span>
-                  </div>
-                  <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-wider mb-2">{currentAlbum.title}</h1>
-                  <p className="text-slate-600 dark:text-slate-400 font-medium text-lg">{currentAlbum.description}</p>
+              ) : (
+                <div className="py-20 text-center border-b border-[var(--rule)]">
+                  <p className="text-base font-bold text-[var(--ink)]">{activeQuery ? '没有找到相关照片或相册' : '还没有公开相册'}</p>
+                  <p className="mt-2 text-xs text-[var(--ink-faint)]">{activeQuery ? '换个关键词再试试' : '整理好相册后会放到这里。'}</p>
                 </div>
-
-                <div className="text-sm font-bold text-slate-500 dark:text-slate-400 paper-card px-5 py-2.5 rounded-2xl border border-[var(--card-border)] shadow-sm">
-                  共 <span className="text-[var(--accent)] dark:text-[var(--accent)] text-lg">{currentAlbum.photos.length}</span> 张
-                </div>
-              </div>
-
-              <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6">
-                {currentAlbum.photos.map((photo, index) => (
-                  <div
-                    key={`${photo.url}-${index}`}
-                    role="button" tabIndex={0}
-                    onClick={() => setLightbox({ photos: currentAlbum.photos, index })}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLightbox({ photos: currentAlbum.photos, index }); } }}
-                    className="break-inside-avoid relative group rounded-2xl overflow-hidden cursor-zoom-in shadow-lg bg-white/20 border border-[var(--card-border)] transition-transform duration-500 hover:scale-[1.02] hover:shadow-2xl animate-fade-in-up"
-                    style={{ animationDelay: `${index * 50}ms` }}
-                  >
-                    <img src={photo.url} alt={photo.caption || '照片'} className="w-full h-auto object-cover bg-[var(--paper-deep)] transform transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-                    <div data-photo-caption className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5">
-                      {photo.caption && (
-                        <p className="text-white font-medium text-sm drop-shadow-md translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                          {photo.caption}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              )}
             </div>
-          )}
+          </div>
+        )}
 
-        </div>
+        {currentAlbum && (
+          <div>
+            <header className="pb-5 border-b border-[var(--rule)]">
+              <button onClick={() => setCurrentAlbum(null)} className="font-sans text-xs font-bold text-[var(--accent)] hover:underline underline-offset-4 mb-4">
+                ← 返回照片墙
+              </button>
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h1 className="ed-title text-3xl sm:text-4xl">{currentAlbum.title}</h1>
+                <span className="font-mono text-xs text-[var(--ink-faint)]">{currentAlbum.date} · {currentAlbum.photos.length} 张</span>
+              </div>
+              {currentAlbum.description && <p className="mt-3 text-sm text-[var(--ink-soft)]">{currentAlbum.description}</p>}
+            </header>
+
+            <div className={`mt-8 ${photoGridClass}`}>
+              {currentAlbum.photos.map((photo, index) => (
+                <figure key={`${photo.url}-${index}`} className="break-inside-avoid m-0">
+                  <button type="button" onClick={() => setLightbox({ photos: currentAlbum.photos, index })} className={photoItemClass}>
+                    <img src={photo.url} alt={photo.caption || ''} loading="lazy" className="w-full h-auto block" />
+                  </button>
+                  {photo.caption && <figcaption className="mt-2 text-xs text-[var(--ink-soft)] leading-relaxed">{photo.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {lightbox && (
         <div
-          className="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center p-4 sm:p-10 cursor-zoom-out animate-fade-in"
+          className="fixed inset-0 z-[100] bg-black/94 flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setLightbox(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="照片预览"
+          role="dialog" aria-modal="true" aria-label="照片预览"
         >
           <button
-            onClick={() => setLightbox(null)}
-            aria-label="关闭大图"
-            title="关闭大图"
-            className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-full p-2 z-10"
+            onClick={(e) => { e.stopPropagation(); setLightbox(null); }} aria-label="关闭大图"
+            className="absolute top-5 right-5 w-10 h-10 grid place-items-center text-white/70 hover:text-white z-10"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
-
           {lightbox.photos.length > 1 && (
             <>
-              <button
-                onClick={(e) => { e.stopPropagation(); stepLightbox(-1); }}
-                aria-label="上一张"
-                title="上一张（←）"
-                className="absolute left-4 md:left-10 top-1/2 -translate-y-1/2 w-11 h-11 md:w-14 md:h-14 grid place-items-center rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors z-10"
-              >
-                <svg className="w-6 h-6 md:w-8 md:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+              <button onClick={(e) => { e.stopPropagation(); stepLightbox(-1); }} aria-label="上一张" className="absolute left-3 sm:left-8 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white z-10">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
               </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); stepLightbox(1); }}
-                aria-label="下一张"
-                title="下一张（→）"
-                className="absolute right-4 md:right-10 top-1/2 -translate-y-1/2 w-11 h-11 md:w-14 md:h-14 grid place-items-center rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors z-10"
-              >
-                <svg className="w-6 h-6 md:w-8 md:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+              <button onClick={(e) => { e.stopPropagation(); stepLightbox(1); }} aria-label="下一张" className="absolute right-3 sm:right-8 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white z-10">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
               </button>
             </>
           )}
-
-          <img loading="lazy" decoding="async"
-            src={lightbox.photos[lightbox.index].url}
-            alt={lightbox.photos[lightbox.index].caption || '全屏照片'}
-            className="max-w-full max-h-[82vh] object-contain rounded-lg shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          />
-
-          <div className="absolute bottom-8 flex flex-col items-center gap-2 pointer-events-none">
-            {lightbox.photos[lightbox.index].caption && (
-              <div className="px-6 py-2.5 bg-black/40 border border-white/10 rounded-full text-white text-sm font-medium tracking-wide">
-                {lightbox.photos[lightbox.index].caption}
-              </div>
-            )}
-            {lightbox.photos.length > 1 && (
-              <div className="px-4 py-1 bg-black/40 border border-white/10 rounded-full text-white/80 text-xs font-black tracking-widest">
-                {lightbox.index + 1} / {lightbox.photos.length}
-              </div>
-            )}
+          <img src={lightbox.photos[lightbox.index].url} alt={lightbox.photos[lightbox.index].caption || ''} className="max-w-full max-h-[80vh] object-contain" onClick={(e) => e.stopPropagation()} />
+          <div className="absolute bottom-6 flex flex-col items-center gap-1 text-white/85 text-xs font-sans pointer-events-none">
+            {lightbox.photos[lightbox.index].caption && <span>{lightbox.photos[lightbox.index].caption}</span>}
+            <span className="font-mono opacity-70">{lightbox.index + 1} / {lightbox.photos.length}</span>
           </div>
         </div>
       )}
-
-      <style jsx global>{`
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
-      `}</style>
     </div>
   );
 }

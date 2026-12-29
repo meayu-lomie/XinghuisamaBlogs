@@ -567,7 +567,7 @@ function EditorContent() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-6 py-3.5 rounded-2xl paper-card-strong border border-[var(--card-border)] shadow-lg flex items-center gap-3"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] px-6 py-3.5 rounded-md paper-card-strong border border-[var(--card-border)] shadow-lg flex items-center gap-3"
           >
             <Loader2 size={18} className="animate-spin text-[var(--accent)]" />
             <div className="flex flex-col leading-tight">
@@ -582,22 +582,22 @@ function EditorContent() {
         {exitModalOpen && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setExitModalOpen(false)} className="absolute inset-0 bg-slate-900/40" />
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-sm paper-card-strong rounded-2xl shadow-lg border border-[var(--card-border)] p-10 text-center overflow-hidden">
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-sm paper-card-strong rounded-md shadow-lg border border-[var(--card-border)] p-10 text-center overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-[var(--warn)] to-transparent opacity-60" />
-              <div className="w-20 h-20 bg-[color-mix(in_oklab,var(--warn)_12%,transparent)] rounded-2xl flex items-center justify-center mx-auto mb-6"><AlertTriangle className="w-10 h-10 text-[var(--warn)]" /></div>
+              <div className="w-20 h-20 bg-[color-mix(in_oklab,var(--warn)_12%,transparent)] rounded-md flex items-center justify-center mx-auto mb-6"><AlertTriangle className="w-10 h-10 text-[var(--warn)]" /></div>
               <h3 className="text-xl font-black text-[var(--ink)] mb-2">存在未保存的数据</h3>
               <p className="text-sm text-[var(--ink-soft)] font-medium mb-8 leading-relaxed">改动还没有保存，<br />直接离开会丢失本次修改。</p>
 
               <div className="flex flex-col gap-3">
                 <button
                   onClick={() => handleSave(false, true)}
-                  className="w-full py-4 bg-[var(--accent)] text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-lg hover:bg-[var(--accent)] transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-[var(--accent)] text-white rounded-md text-xs font-black uppercase tracking-widest shadow-lg hover:bg-[var(--accent)] transition-all flex items-center justify-center gap-2"
                 >
                   <Save size={16} /> 存为草稿并离开
                 </button>
                 <div className="flex gap-3">
-                  <button onClick={() => setExitModalOpen(false)} className="flex-1 py-4 bg-[var(--paper-deep)] text-[var(--ink-soft)] rounded-2xl text-xs font-black uppercase tracking-widest hover:text-[var(--ink)] transition-all">取消</button>
-                  <button onClick={() => { setExitModalOpen(false); setHasUnsavedChanges(false); router.back(); }} className="flex-1 py-4 bg-[color-mix(in_oklab,var(--danger)_10%,transparent)] text-[var(--danger)] rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-[var(--danger)] hover:text-white transition-all flex items-center justify-center gap-2">
+                  <button onClick={() => setExitModalOpen(false)} className="flex-1 py-4 bg-[var(--paper-deep)] text-[var(--ink-soft)] rounded-md text-xs font-black uppercase tracking-widest hover:text-[var(--ink)] transition-all">取消</button>
+                  <button onClick={() => { setExitModalOpen(false); setHasUnsavedChanges(false); router.back(); }} className="flex-1 py-4 bg-[color-mix(in_oklab,var(--danger)_10%,transparent)] text-[var(--danger)] rounded-md text-xs font-black uppercase tracking-widest hover:bg-[var(--danger)] hover:text-white transition-all flex items-center justify-center gap-2">
                   <LogOut size={16} /> 不保存直接离开
                   </button>
                 </div>
@@ -618,7 +618,7 @@ function EditorContent() {
             />
             <motion.div
               initial={{ scale: 0.92, opacity: 0, y: 24 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.92, opacity: 0, y: 24 }}
-              className="relative w-full max-w-5xl h-[82vh] paper-card-strong rounded-2xl shadow-lg border border-[var(--card-border)] flex flex-col overflow-hidden"
+              className="relative w-full max-w-5xl h-[82vh] paper-card-strong rounded-md shadow-lg border border-[var(--card-border)] flex flex-col overflow-hidden"
             >
               <div className="shrink-0 px-8 pt-7 pb-5 border-b border-[var(--rule)] flex justify-between items-center">
                 <div>
@@ -654,13 +654,13 @@ function EditorContent() {
               <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-6 overflow-hidden min-h-0">
                 <div className="flex flex-col min-h-0">
                   <p className="text-[11px] font-bold text-[var(--ink-faint)] mb-2">原文</p>
-                  <div className="flex-1 overflow-y-auto custom-scrollbar paper-card rounded-2xl p-5 border border-[var(--card-border)]">
+                  <div className="flex-1 overflow-y-auto custom-scrollbar paper-card rounded-md p-5 border border-[var(--card-border)]">
                     <div className="prose prose-slate dark:prose-invert prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: polishPreview.original || polishModal.original }} />
                   </div>
                 </div>
                 <div className="flex flex-col min-h-0">
                   <p className="text-[11px] font-bold text-[var(--accent)] mb-2">润色后</p>
-                  <div className="flex-1 overflow-y-auto custom-scrollbar paper-card rounded-2xl p-5 border border-[var(--accent-soft)]">
+                  <div className="flex-1 overflow-y-auto custom-scrollbar paper-card rounded-md p-5 border border-[var(--accent-soft)]">
                     <div className="prose prose-slate dark:prose-invert prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: polishPreview.polished || polishModal.polished }} />
                   </div>
                 </div>
@@ -742,7 +742,7 @@ function EditorContent() {
 
           {/* 编辑器主体：编辑器 + 大纲侧栏 + 信息侧栏 三列并排。Zen 模式时容器内只保留编辑器并全屏化，避免挂第二个编辑器实例。 */}
           <div className={`flex-1 min-h-0 flex flex-row gap-6 ${isZenMode ? 'fixed inset-0 z-[160] bg-[var(--paper)] !p-4 sm:!p-8 !mt-0 !mb-0 !w-full !max-w-none' : ''}`}>
-          <section className={`flex-1 min-w-0 paper-card rounded-2xl border border-[var(--card-border)] flex flex-col overflow-hidden min-[1400px]:min-h-0 min-h-[70vh] ${isZenMode ? '!h-full !min-h-0 pt-16' : ''}`}>
+          <section className={`flex-1 min-w-0 paper-card rounded-md border border-[var(--card-border)] flex flex-col overflow-hidden min-[1400px]:min-h-0 min-h-[70vh] ${isZenMode ? '!h-full !min-h-0 pt-16' : ''}`}>
             {/* 本地未保存防丢快照恢复提示 */}
             <AnimatePresence>
               {snapshotAvailable && (
@@ -750,16 +750,16 @@ function EditorContent() {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  className="bg-amber-500/10 border-b border-amber-500/20 px-5 py-2.5 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200 shrink-0"
+                  className="bg-[color-mix(in_oklab,var(--accent)_8%,transparent)] border-b border-[var(--accent-soft)] px-5 py-2.5 flex items-center justify-between text-xs text-[var(--ink)] shrink-0"
                 >
                   <div className="flex items-center gap-2">
-                    <AlertTriangle size={14} className="text-amber-500 shrink-0" />
+                    <AlertTriangle size={14} className="text-[var(--accent)] shrink-0" />
                     <span>检测到本地未保存的防丢快照（{snapshotAvailable.timeStr}），是否恢复？</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleRestoreSnapshot}
-                      className="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-xs shadow-xs transition-colors"
+                      className="px-3 py-1 bg-[var(--accent)] text-white rounded-lg font-bold text-xs shadow-xs transition-colors"
                     >
                       恢复快照
                     </button>
@@ -795,7 +795,7 @@ function EditorContent() {
                 animate={{ width: 260, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="shrink-0 paper-card rounded-2xl border border-[var(--card-border)] p-4 flex flex-col overflow-hidden min-[1400px]:min-h-0"
+                className="shrink-0 paper-card rounded-md border border-[var(--card-border)] p-4 flex flex-col overflow-hidden min-[1400px]:min-h-0"
               >
                 <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--rule)]">
                   <h4 className="text-xs font-bold text-[var(--ink)] flex items-center gap-1.5">
@@ -836,7 +836,7 @@ function EditorContent() {
                 animate={{ width: 360, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="w-[360px] shrink-0 paper-card rounded-2xl border border-[var(--card-border)] flex flex-col overflow-hidden min-[1400px]:min-h-0"
+                className="w-[360px] shrink-0 paper-card rounded-md border border-[var(--card-border)] flex flex-col overflow-hidden min-[1400px]:min-h-0"
               >
             <MetaMatrix
               type={docType as 'chatter' | 'about'} tags={tags} setTags={setTags} cover={cover} setCover={setCover} summary={summary} setSummary={setSummary}

@@ -97,12 +97,12 @@ export default function FloatingImageTool({ isOpen, onClose, onInsert }: Floatin
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           style={{ position: 'fixed', top: '15vh', right: '5vw', zIndex: 99999 }}
-          className="w-80 paper-card rounded-2xl shadow-lg border border-[var(--card-border)] overflow-hidden flex flex-col cursor-move"
+          className="w-80 paper-card rounded-md shadow-lg border border-[var(--card-border)] overflow-hidden flex flex-col cursor-move"
         >
           {/* 标题栏 */}
           <div className="flex justify-between items-center p-5 border-b border-white/30 dark:border-slate-700/50 paper-card">
-            <h3 className="text-sm font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span className="text-emerald-500 text-lg font-black">#</span> 图床工作台
+            <h3 className="text-sm font-black text-[var(--ink)] flex items-center gap-2">
+              <span className="text-[var(--accent)] text-lg font-black">#</span> 图床工作台
             </h3>
             <button onClick={onClose} className="w-8 h-8 rounded-full paper-card flex items-center justify-center text-slate-500 hover:bg-red-500 hover:text-white transition-all cursor-pointer shadow-sm">✕</button>
           </div>
@@ -110,16 +110,16 @@ export default function FloatingImageTool({ isOpen, onClose, onInsert }: Floatin
           <div className="p-6 cursor-default bg-white/20">
             {/* 模式切换 Tab */}
             {!uploadedUrl && (
-              <div className="flex bg-slate-200/50 p-1 rounded-2xl mb-5">
+              <div className="flex bg-slate-200/50 p-1 rounded-md mb-5">
                 <button
                   onClick={() => setActiveTab('upload')}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'upload' ? 'bg-white dark:bg-slate-700 text-emerald-500 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'upload' ? 'bg-white dark:bg-slate-700 text-[var(--accent)] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   云端上传
                 </button>
                 <button
                   onClick={() => setActiveTab('url')}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'url' ? 'bg-white dark:bg-slate-700 text-emerald-500 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'url' ? 'bg-white dark:bg-slate-700 text-[var(--accent)] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   外链插入
                 </button>
@@ -134,12 +134,12 @@ export default function FloatingImageTool({ isOpen, onClose, onInsert }: Floatin
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`w-full h-36 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer transition-all shadow-inner ${isDragging ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-900/40' : 'border-slate-300/80 dark:border-slate-600/80 hover:paper-card dark:hover:bg-slate-800/60'}`}
+                  className={`w-full h-36 border-2 border-dashed rounded-md flex flex-col items-center justify-center gap-3 cursor-pointer transition-all shadow-inner ${isDragging ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-900/40' : 'border-slate-300/80 dark:border-slate-600/80 hover:paper-card dark:hover:bg-slate-800/60'}`}
                 >
                   <input type="file" ref={fileInputRef} onChange={e => e.target.files && handleFileUpload(e.target.files[0])} accept="image/*" className="hidden" />
                   <div className="text-4xl drop-shadow-sm">{isUploading ? '上传中' : '上传'}</div>
                   <div className="text-center">
-                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{isUploading ? '正在上传…' : '点击或拖拽图片'}</p>
+                    <p className="text-sm font-bold text-[var(--ink-soft)]">{isUploading ? '正在上传…' : '点击或拖拽图片'}</p>
                   </div>
                 </div>
               ) : (
@@ -150,7 +150,7 @@ export default function FloatingImageTool({ isOpen, onClose, onInsert }: Floatin
                       value={externalUrl}
                       onChange={(e) => setExternalUrl(e.target.value)}
                       placeholder="粘贴图片链接（http://…）"
-                      className="w-full h-24 p-4 text-xs font-medium paper-card border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all resize-none text-slate-700 dark:text-slate-200"
+                      className="w-full h-24 p-4 text-xs font-medium paper-card border border-slate-200 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-emerald-500 outline-none transition-all resize-none text-slate-700 dark:text-slate-200"
                     />
                   </div>
                   <button
@@ -164,7 +164,7 @@ export default function FloatingImageTool({ isOpen, onClose, onInsert }: Floatin
             ) : (
               // 预览与确认插入区
               <div className="flex flex-col gap-4">
-                <div className="w-full h-36 rounded-2xl overflow-hidden paper-card border border-[var(--card-border)] dark:border-slate-700/50 flex items-center justify-center p-2 shadow-inner group relative">
+                <div className="w-full h-36 rounded-md overflow-hidden paper-card border border-[var(--card-border)] dark:border-slate-700/50 flex items-center justify-center p-2 shadow-inner group relative">
                   <img src={toPreviewSrc(uploadedUrl)} alt="preview" className="max-w-full max-h-full object-contain rounded-xl drop-shadow-md" />
                   {/* 重新选择按钮 */}
                   <button

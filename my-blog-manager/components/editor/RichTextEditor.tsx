@@ -93,11 +93,11 @@ const CustomColorPicker = ({ activeColor, onSelect, onConfirm, recentColors, onC
       <div className="fixed inset-0 z-[9990] bg-slate-900/20 dark:bg-black/40 transition-all" onClick={onClose} />
 
       {/* 永远居中显示的调色板面板 */}
-      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 paper-card-strong rounded-2xl p-6 shadow-lg border border-[var(--card-border)] z-[9999] animate-in fade-in zoom-in-95 duration-200">
+      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 paper-card-strong rounded-md p-6 shadow-lg border border-[var(--card-border)] z-[9999] animate-in fade-in zoom-in-95 duration-200">
         <div className="flex flex-col gap-5">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">取色 · Color Palette</span>
-            <button onClick={() => onConfirm(hex)} className="w-8 h-8 flex items-center justify-center bg-[var(--accent)] text-white rounded-full hover:scale-110 transition-transform">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[var(--ink-faint)]">取色 · Color Palette</span>
+            <button onClick={() => onConfirm(hex)} className="w-8 h-8 flex items-center justify-center bg-[var(--accent)] text-white rounded-full hover:opacity-95 transition-transform">
               <Check size={16}/>
             </button>
           </div>
@@ -106,18 +106,18 @@ const CustomColorPicker = ({ activeColor, onSelect, onConfirm, recentColors, onC
               <button
                 key={c}
                 onClick={() => { setHex(c); onSelect(c); }}
-                className="w-full aspect-square rounded-xl border border-[var(--card-border)] hover:scale-110 hover:shadow-md transition-all"
+                className="w-full aspect-square rounded-xl border border-[var(--card-border)] hover:opacity-95 hover:shadow-md transition-all"
                 style={{ backgroundColor: c }}
               />
             ))}
           </div>
-          <div className="flex items-center gap-2 bg-black/5 dark:bg-white/5 p-3 rounded-2xl border border-[var(--card-border)] shadow-inner">
-            <Hash size={14} className="text-slate-400" />
+          <div className="flex items-center gap-2 bg-black/5 dark:bg-white/5 p-3 rounded-md border border-[var(--card-border)] shadow-inner">
+            <Hash size={14} className="text-[var(--ink-faint)]" />
             <input
               type="text"
               value={(hex || '').replace('#','')}
               onChange={(e) => { const val = '#' + e.target.value; setHex(val); if(val.length === 7) onSelect(val); }}
-              className="bg-transparent w-full text-sm font-black outline-none uppercase text-slate-800 dark:text-slate-200"
+              className="bg-transparent w-full text-sm font-black outline-none uppercase text-[var(--ink)]"
             />
           </div>
           {recentColors && recentColors.length > 0 && (
@@ -187,7 +187,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
         lowlight,
         defaultLanguage: 'cpp',
         HTMLAttributes: {
-          class: 'bg-[var(--code-bg)] text-[var(--code-fg)] p-6 rounded-2xl font-mono my-6 overflow-x-auto shadow-inner'
+          class: 'bg-[var(--code-bg)] text-[var(--code-fg)] p-6 rounded-md font-mono my-6 overflow-x-auto shadow-inner'
         },
       }),
       Underline, Subscript, Superscript, TextStyle, Color, FontSize, CustomImage,
@@ -386,7 +386,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
           `}
         />
         {isTitleLocked && (
-          <div className="px-4 py-2 bg-[var(--paper-deep)] rounded-2xl flex items-center gap-2 text-[var(--ink-faint)] border border-[var(--card-border)] animate-in fade-in slide-in-from-right duration-500">
+          <div className="px-4 py-2 bg-[var(--paper-deep)] rounded-md flex items-center gap-2 text-[var(--ink-faint)] border border-[var(--card-border)] animate-in fade-in slide-in-from-right duration-500">
             <Lock size={16} />
             <span className="text-[10px] font-black uppercase tracking-widest">标题已锁定 · System Locked</span>
           </div>
@@ -398,13 +398,13 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
         <div className="w-px h-6 bg-[var(--rule)] mx-1" />
 
         <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 rounded-xl px-2">
-          <ChevronDown size={12} className="text-slate-400" />
+          <ChevronDown size={12} className="text-[var(--ink-faint)]" />
           <select
             value={currentFontSize}
             onChange={(e) => {
               editor.chain().focus().setFontSize(e.target.value).run();
             }}
-            className="bg-transparent text-[10px] font-black p-2 outline-none text-slate-700 dark:text-slate-300"
+            className="bg-transparent text-[10px] font-black p-2 outline-none text-[var(--ink-soft)]"
           >
             <option value="default" disabled>字号</option>
             {['14px', '16px', '18px', '20px', '24px', '32px', '48px'].map(s => <option key={s} value={s}>{s}</option>)}
@@ -446,8 +446,8 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
           {onPolishClick && (
             <Btn onClick={onPolishClick} disabled={isPolishing} title={isPolishing ? '正在润色…' : 'AI 润色'}>
               {isPolishing
-                ? <Loader2 size={16} className="animate-spin text-emerald-500" />
-                : <Sparkles size={16} className="text-emerald-500" />}
+                ? <Loader2 size={16} className="animate-spin text-[var(--accent)]" />
+                : <Sparkles size={16} className="text-[var(--accent)]" />}
             </Btn>
           )}
           <Btn onClick={toggleSourceMode} active={mode === 'source'} title="Markdown 源码模式（直接写 md，也可从别处粘贴）">
@@ -455,12 +455,12 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
           </Btn>
         </div>
 
-        {editor.isActive('image') && <div className="flex items-center gap-1 ml-4 bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] p-1 px-3 rounded-2xl border border-[color-mix(in_oklab,var(--accent)_20%,transparent)] border-dashed animate-in slide-in-from-left">{['25%', '50%', '75%', '100%'].map(s => <button key={s} onClick={() => editor.chain().focus().updateAttributes('image', { width: s }).run()} className="px-2 py-1 text-[9px] font-bold hover:bg-[var(--accent)] hover:text-white rounded-lg transition-all">{s}</button>)}</div>}
+        {editor.isActive('image') && <div className="flex items-center gap-1 ml-4 bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] p-1 px-3 rounded-md border border-[color-mix(in_oklab,var(--accent)_20%,transparent)] border-dashed animate-in slide-in-from-left">{['25%', '50%', '75%', '100%'].map(s => <button key={s} onClick={() => editor.chain().focus().updateAttributes('image', { width: s }).run()} className="px-2 py-1 text-[9px] font-bold hover:bg-[var(--accent)] hover:text-white rounded-lg transition-all">{s}</button>)}</div>}
         <div className="flex-1" />
         <div className="flex items-center gap-4">
           <div className="relative">
-            <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1.5 px-3 rounded-2xl border border-[var(--card-border)] shadow-inner">
-              <Palette size={14} className="text-slate-400 mr-2" />
+            <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1.5 px-3 rounded-md border border-[var(--card-border)] shadow-inner">
+              <Palette size={14} className="text-[var(--ink-faint)] mr-2" />
               <div className="flex items-center gap-1 pr-2 border-r border-white/10">
                 {textColors.map(c => <button key={c} onClick={() => editor.chain().focus().setColor(c).run()} onContextMenu={(e) => { e.preventDefault(); setTextColors(prev => prev.filter(col => col !== c)); }} className="w-4 h-4 rounded-full border border-[var(--card-border)] hover:scale-125 transition-all shadow-sm" style={{ backgroundColor: c }} />)}
               </div>
@@ -471,8 +471,8 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
           </div>
 
           <div className="relative">
-            <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1.5 px-3 rounded-2xl border border-[var(--card-border)] shadow-inner">
-              <Highlighter size={14} className="text-slate-400 mr-2" />
+            <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1.5 px-3 rounded-md border border-[var(--card-border)] shadow-inner">
+              <Highlighter size={14} className="text-[var(--ink-faint)] mr-2" />
               <div className="flex items-center gap-1 pr-2 border-r border-white/10">
                 {highlightColors.map(c => <button key={c} onClick={() => editor.chain().focus().setHighlight({ color: c }).run()} onContextMenu={(e) => { e.preventDefault(); setHighlightColors(prev => prev.filter(col => col !== c)); }} className="w-4 h-4 rounded-md border border-[var(--card-border)] hover:scale-125 transition-all shadow-sm" style={{ backgroundColor: c }} />)}
               </div>
@@ -504,8 +504,8 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
               className="px-4 py-2 rounded-xl paper-card border border-[var(--card-border)] text-[10px] font-black uppercase tracking-widest text-[var(--ink-soft)] hover:text-[var(--accent)] transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPolishing
-                ? <><Loader2 size={14} className="animate-spin text-emerald-500" /> 润色中…</>
-                : <><Sparkles size={14} className="text-emerald-500" /> AI 润色</>}
+                ? <><Loader2 size={14} className="animate-spin text-[var(--accent)]" /> 润色中…</>
+                : <><Sparkles size={14} className="text-[var(--accent)]" /> AI 润色</>}
             </button>
           )}
         </div>

@@ -32,7 +32,7 @@ export default function Error({
         )}
         <button
           onClick={reset}
-          className="px-6 py-2.5 rounded-2xl bg-[var(--accent)] text-white text-sm font-black shadow-sm hover:bg-[var(--accent)] transition-colors"
+          className="px-6 py-2.5 rounded-md bg-[var(--accent)] text-white text-sm font-black shadow-sm hover:bg-[var(--accent)] transition-colors"
         >
           重试
         </button>

@@ -1,9 +1,9 @@
 "use client";
+
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import { siteConfig } from '../../siteConfig';
-import { Plus, Pencil, Trash2, Search, Sparkles, AlertTriangle, Lock } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Lock, ExternalLink, AlertTriangle } from 'lucide-react';
 import { useToast } from '../../components/ToastProvider';
 import { useEscapeClose } from '../../lib/use-escape-close';
 
@@ -12,6 +12,8 @@ type Chatter = {
   title: string;
   date: string;
   tags: string[];
+  series?: string;
+  summary?: string;
   mood?: string;
   cover?: string;
   isPrivate?: boolean;
@@ -20,256 +22,182 @@ type Chatter = {
 
 export default function ChatterBoard({ chatters: initialChatters }: { chatters: Chatter[] }) {
   const [chatters, setChatters] = useState(initialChatters);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeTag, setActiveTag] = useState("全部");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTag, setActiveTag] = useState('全部');
+  const [showPrivateOnly, setShowPrivateOnly] = useState(false);
   const { showToast } = useToast();
 
-  // 控制自定义弹窗的状态
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; slug: string | null; title: string | null }>({
-    isOpen: false,
-    slug: null,
-    title: null
+    isOpen: false, slug: null, title: null,
   });
 
   const allTags = useMemo(() => {
     const tags = new Set<string>();
     chatters.forEach(c => c.tags?.forEach(t => tags.add(t)));
-    return ["全部", ...Array.from(tags)];
+    return ['全部', ...Array.from(tags)];
   }, [chatters]);
 
   const filteredChatters = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return chatters.filter(chatter => {
-      const matchSearch = (chatter.title || "").toLowerCase().includes(query) ||
-                          (chatter.content || "").toLowerCase().includes(query);
-      const matchTag = activeTag === "全部" || chatter.tags?.includes(activeTag);
-      return matchSearch && matchTag;
+      const matchSearch = !query || (chatter.title || '').toLowerCase().includes(query) || (chatter.content || '').toLowerCase().includes(query);
+      const matchTag = activeTag === '全部' || chatter.tags?.includes(activeTag);
+      const matchPriv = !showPrivateOnly || chatter.isPrivate;
+      return matchSearch && matchTag && matchPriv;
     });
-  }, [chatters, searchQuery, activeTag]);
+  }, [chatters, searchQuery, activeTag, showPrivateOnly]);
 
-  // 真正的执行删除逻辑
-// ... 保持其他部分不变 ...
   const confirmDelete = async () => {
     if (!deleteModal.slug) return;
     const slug = deleteModal.slug;
-
     try {
       const configRes = await fetch(`/backend_config.json?t=${Date.now()}`);
       const config = await configRes.json();
-
-      // 调用全能删除接口
       const res = await fetch(`http://127.0.0.1:${config.api_port}/api/drafts/delete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: slug }) // 这里传的是 slug (即 md 的文件名)
+        body: JSON.stringify({ id: slug }),
       });
-
       const data = await res.json();
       if (data.success) {
-        showToast("已删除", "success");
+        showToast('已删除', 'success');
         setChatters(prev => prev.filter(c => c.slug !== slug));
       } else {
-        showToast("删除失败：" + data.message, "error");
+        showToast('删除失败：' + data.message, 'error');
       }
     } catch {
-      showToast("连不上管理端后端，请确认它还在运行", "error");
+      showToast('连不上管理端后端，请确认它还在运行', 'error');
     } finally {
       setDeleteModal({ isOpen: false, slug: null, title: null });
     }
   };
-  // ... 保持其他部分不变 ...
 
-  // 确认框支持 Esc 关闭
   useEscapeClose(deleteModal.isOpen, () => setDeleteModal({ isOpen: false, slug: null, title: null }));
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-10 py-10 pt-28 relative z-10">
+    <div className="w-full max-w-5xl mx-auto px-4 sm:px-8 pt-24 md:pt-28 pb-16 relative z-10">
+      <header className="pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="ed-label">内容管理 · Chatter</span>
+          <h1 className="ed-title mt-3 text-4xl sm:text-5xl">{siteConfig.chatterTitle || '杂谈'}</h1>
+          <p className="mt-3 text-sm text-[var(--ink-soft)]">共 {chatters.length} 篇（含 {chatters.filter(c => c.isPrivate).length} 篇私密）· 点击标题预览，右侧可直接编辑</p>
+        </div>
+        <Link href="/editor?type=chatter" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--accent)] text-white text-xs font-bold rounded-sm hover:opacity-90 transition-opacity self-start sm:self-auto">
+          <Plus size={14} /> 写杂谈
+        </Link>
+      </header>
+      <div className="h-[2px] bg-[var(--ink)] w-full" />
 
-      {/* ---------------------------------------------------------
-          自定义绝美确认弹窗 (Custom Modal)
-      --------------------------------------------------------- */}
-      <AnimatePresence>
-        {deleteModal.isOpen && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-            {/* 背景遮罩 */}
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => setDeleteModal({ isOpen: false, slug: null, title: null })}
-              className="absolute inset-0 bg-slate-900/40"
+      {/* 过滤栏：与博客列表同一骨架 */}
+      <div className="mt-5 flex flex-col gap-4 border-b border-[var(--rule)] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 max-w-md flex-1 border-b border-[var(--rule)] focus-within:border-[var(--accent)] py-2">
+            <Search size={14} className="text-[var(--ink-faint)] shrink-0" />
+            <input
+              type="text" placeholder="按标题或正文过滤…" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-transparent outline-none text-sm text-[var(--ink)] placeholder-[var(--ink-faint)] font-sans"
             />
-
-            {/* 弹窗主体 */}
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-sm paper-card-strong rounded-2xl shadow-lg border border-[var(--card-border)] p-10 text-center overflow-hidden"
-            >
-              <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-50" />
-
-              <div className="w-20 h-20 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <AlertTriangle className="w-10 h-10 text-red-500" />
-              </div>
-
-              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">确认要删除吗？</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mb-8 leading-relaxed">
-                你正在尝试删除 <span className="text-red-500 font-bold">「{deleteModal.title}」</span>。<br />
-                此操作将永久从硬盘删除源文件，不可撤回。
-              </p>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setDeleteModal({ isOpen: false, slug: null, title: null })}
-                  className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95"
-                >
-                  取消
-                </button>
-                <button
-                  onClick={confirmDelete}
-                  className="flex-1 py-4 bg-red-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm hover:bg-red-600 transition-all active:scale-95"
-                >
-                  删除
-                </button>
-              </div>
-            </motion.div>
+            {searchQuery && <button onClick={() => setSearchQuery('')} className="text-xs text-[var(--ink-faint)] hover:text-[var(--accent)]">清空</button>}
           </div>
-        )}
-      </AnimatePresence>
-
-      {/* ---------------------------------------------------------
-          主页面布局 (保持原样并优化删除调用)
-      --------------------------------------------------------- */}
-
-      <div className="mb-14 text-center">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
-          className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tighter"
-        >
-          {siteConfig.chatterTitle || "杂谈"}
-        </motion.h1>
-        <p className="text-slate-500 dark:text-slate-400 font-medium italic opacity-80 flex items-center justify-center gap-2">
-          <Sparkles size={14} className="text-[var(--accent)]" />
-          “ {siteConfig.chatterDescription || "日常记录"} ”
-        </p>
-      </div>
-
-      <div className="mb-12 flex flex-col items-center gap-8">
-        <div className="relative w-full max-w-lg group">
-          <input
-            type="text" placeholder="搜索杂谈…" value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full paper-card border border-[var(--card-border)] rounded-2xl px-6 py-4 pl-14 text-slate-800 dark:text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all placeholder-slate-400 font-medium"
-          />
-          <Search className="w-6 h-6 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[var(--accent)] transition-colors" />
+          <label className="inline-flex items-center gap-2 text-xs font-sans text-[var(--ink-soft)] cursor-pointer">
+            <input type="checkbox" checked={showPrivateOnly} onChange={(e) => setShowPrivateOnly(e.target.checked)} className="accent-[var(--accent)]" />
+            只看私密文章
+          </label>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2">
-          {allTags.map(tag => (
-            <button key={tag} onClick={() => setActiveTag(tag)}
-              className={`px-5 py-2 rounded-xl text-xs font-black transition-all duration-500 border ${
-                activeTag === tag 
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-lg scale-105' 
-                : 'bg-white/30 text-slate-600 dark:text-slate-400 border-white/20 hover:paper-card dark:hover:bg-slate-700/60'
-              }`}
-            >
-              {tag === "全部" ? tag : `# ${tag}`}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <motion.div layout className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
-
-        {/* 新增项 */}
-        <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="break-inside-avoid">
-          <Link href="/editor?type=chatter"
-            className="group flex flex-col items-center justify-center min-h-[250px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white/10 hover:bg-white/30 dark:hover:bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] hover:border-[var(--accent)] transition-all duration-500"
-          >
-            <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-[var(--accent)] group-hover:text-white group-hover:rotate-90 transition-all duration-500 shadow-sm">
-              <Plus size={32} />
-            </div>
-            <span className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-slate-400 group-hover:text-[var(--accent)] transition-colors">写点新的</span>
-          </Link>
-        </motion.div>
-
-        <AnimatePresence mode='popLayout'>
-          {filteredChatters.map((chatter) => (
-            <motion.div
-              layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-              key={chatter.slug} className="break-inside-avoid group relative"
-            >
-              {/* 悬浮管理按钮组 */}
-              <div className="absolute top-5 left-5 z-20 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0">
-                <Link
-                  href={`/editor?id=${chatter.slug}&type=chatter`}
-                  className="w-8 h-8 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center shadow-lg hover:bg-[var(--accent)] transition-colors"
-                >
-                  <Pencil size={14} />
-                </Link>
-                <button
-                  // 核心修改：点击不再直接 delete，而是打开自定义弹窗
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setDeleteModal({ isOpen: true, slug: chatter.slug, title: chatter.title || "无标题笔记" });
-                  }}
-                  className="w-8 h-8 rounded-lg bg-red-500 text-white flex items-center justify-center shadow-lg hover:bg-red-600 transition-colors"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-
-              <Link href={`/chatter/${chatter.slug}`}
-                className="block rounded-2xl paper-card border border-[var(--card-border)] shadow-md hover:shadow-2xl transition-all duration-500 overflow-hidden"
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {allTags.map(tag => {
+            const active = activeTag === tag;
+            return (
+              <button
+                key={tag} onClick={() => setActiveTag(tag)}
+                className={`text-xs font-sans pb-1 transition-colors border-b-2 ${active ? 'border-[var(--accent)] text-[var(--accent)] font-bold' : 'border-transparent text-[var(--ink-soft)] hover:text-[var(--ink)]'}`}
               >
-                {chatter.cover && (
-                  <div className="w-full h-52 overflow-hidden relative">
-                    <img src={chatter.cover} alt="cover" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
-                  </div>
-                )}
+                {tag === '全部' ? `全部（${chatters.length}）` : `# ${tag}`}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-                <div className="p-7">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <div className="text-[10px] font-black text-[var(--accent)] uppercase tracking-[0.2em] bg-[var(--accent)]/5 dark:bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] px-3 py-1 rounded-lg border border-[var(--accent-soft)]">
-                        {chatter.date}
-                      </div>
-                      {chatter.isPrivate && (
-                        <div className="inline-flex items-center gap-1 text-[10px] font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
-                          <Lock size={10} /> 私密
-                        </div>
-                      )}
-                    </div>
-                    {chatter.mood && (
-                      <div className="text-[10px] font-black text-pink-600 dark:text-pink-400 bg-pink-500/5 dark:bg-pink-400/10 px-3 py-1 rounded-lg border border-pink-500/10">
-                        {chatter.mood}
-                      </div>
-                    )}
-                  </div>
+      {filteredChatters.length === 0 ? (
+        <div className="py-20 text-center border-b border-[var(--rule)] text-sm text-[var(--ink-faint)]">没有匹配的杂谈记录。</div>
+      ) : (
+        <div className="mt-4 flex flex-col">
+          {filteredChatters.map(c => (
+            <div
+              key={c.slug}
+              className="group py-4 border-b border-[var(--rule)] grid grid-cols-1 sm:grid-cols-[76px_minmax(0,1fr)_auto] gap-2 sm:gap-5 items-baseline hover:bg-[color-mix(in_oklab,var(--paper-deep)_55%,transparent)] transition-colors sm:-mx-3 sm:px-3"
+            >
+              <span className="font-mono text-xs text-[var(--ink-faint)]">{c.date.split(' ')[0].slice(5).replace('-', '.')}</span>
 
-                  <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-4 leading-tight group-hover:text-[var(--accent)] transition-colors">
-                    {chatter.title || "无标题"}
-                  </h3>
-
-                  <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-5 opacity-90 font-medium italic">
-                    {chatter.content}
-                  </div>
-
-                  {chatter.tags && chatter.tags.length > 0 && (
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {chatter.tags.map(t => (
-                        <span key={t} className="text-[9px] font-black text-slate-500 dark:text-slate-400 bg-slate-500/5 dark:bg-white/5 px-2.5 py-1 rounded-md border border-slate-500/10">
-                          #{t}
-                        </span>
-                      ))}
-                    </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/chatter/${c.slug}`} className="text-base sm:text-lg font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+                    {c.title || '无标题'}
+                  </Link>
+                  {c.isPrivate && (
+                    <span className="inline-flex items-center gap-1 font-sans text-[10px] px-1.5 py-0.5 rounded-[2px] border border-[var(--accent-soft)] text-[var(--accent)]">
+                      <Lock size={10} /> 私密
+                    </span>
                   )}
                 </div>
-              </Link>
-            </motion.div>
+                <p className="mt-1.5 text-[13px] text-[var(--ink-soft)] leading-relaxed line-clamp-2">{c.summary || c.content}</p>
+                <div className="mt-2 flex flex-wrap gap-x-3 text-[11px] font-sans text-[var(--accent)]">
+                  {c.series && <span className="text-[var(--ink-faint)]">[{c.series}]</span>}
+                  {c.tags?.map(t => <span key={t}># {t}</span>)}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 sm:justify-self-end">
+                <Link
+                  href={`/editor?id=${c.slug}&type=chatter`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm text-xs font-sans text-[var(--accent)] hover:bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] transition-colors"
+                  title="在编辑器中修改"
+                >
+                  <Pencil size={12} /> 编辑
+                </Link>
+                <Link
+                  href={`/chatter/${c.slug}`}
+                  className="inline-flex items-center px-2 py-1.5 rounded-sm text-xs text-[var(--ink-faint)] hover:text-[var(--accent)] transition-colors"
+                  title="查看预览"
+                  aria-label="查看预览"
+                >
+                  <ExternalLink size={13} />
+                </Link>
+                <button
+                  onClick={() => setDeleteModal({ isOpen: true, slug: c.slug, title: c.title || '无标题' })}
+                  className="inline-flex items-center px-2 py-1.5 rounded-sm text-xs text-[var(--ink-faint)] hover:text-[var(--danger)] transition-colors cursor-pointer"
+                  title="删除文章"
+                  aria-label="删除文章"
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            </div>
           ))}
-        </AnimatePresence>
-      </motion.div>
+        </div>
+      )}
+
+      {/* 删除确认弹窗（保留原有逻辑，去大圆角） */}
+      {deleteModal.isOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setDeleteModal({ isOpen: false, slug: null, title: null })} />
+          <div className="relative w-full max-w-sm paper-card-strong rounded-md border border-[var(--card-border)] p-6 shadow-xl">
+            <div className="flex items-center gap-2 text-[var(--danger)] mb-3">
+              <AlertTriangle size={18} />
+              <h3 className="text-base font-black">确认删除这篇杂谈？</h3>
+            </div>
+            <p className="text-sm text-[var(--ink-soft)] leading-relaxed mb-6">
+              即将永久删除 <strong className="text-[var(--ink)]">《{deleteModal.title}》</strong> 的本地 Markdown 文件，此操作不可恢复。
+            </p>
+            <div className="flex justify-end gap-2 font-sans text-xs font-bold">
+              <button onClick={() => setDeleteModal({ isOpen: false, slug: null, title: null })} className="px-4 py-2 rounded-sm border border-[var(--card-border)] text-[var(--ink-soft)]">取消</button>
+              <button onClick={confirmDelete} className="px-4 py-2 rounded-sm bg-[var(--danger)] text-white">确认删除</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

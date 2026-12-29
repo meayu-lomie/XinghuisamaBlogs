@@ -94,12 +94,12 @@ export default function GallerySection({ formData, handleUpdate, pushToQueue }: 
 
   return (
     <div className="flex flex-col gap-8">
-      <motion.section initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="paper-card border border-[var(--card-border)] dark:border-slate-800/50 rounded-2xl p-8 shadow-lg">
-        <h2 className="text-xl font-black text-slate-800 dark:text-white mb-2 flex items-center gap-2">
+      <motion.section initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="paper-card border border-[var(--card-border)] dark:border-slate-800/50 rounded-md p-8 shadow-lg">
+        <h2 className="text-xl font-black text-[var(--ink)] mb-2 flex items-center gap-2">
           <Cloud size={22} className="text-[var(--accent)]" />
           Cloudflare R2 图床
         </h2>
-        <p className="text-xs text-slate-400 font-medium mb-8">
+        <p className="text-xs text-[var(--ink-faint)] font-medium mb-8">
           启用后新上传的图片（先经本地压缩）存到 R2，内容里写入公开地址；关闭则走本地 public/images。
           密钥只保存在后端本地文件，不进站点配置、不入 Git。
         </p>
@@ -117,66 +117,66 @@ export default function GallerySection({ formData, handleUpdate, pushToQueue }: 
           </label>
 
           <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Cloudflare 账号 ID (Account ID)</label>
+            <label className="text-[10px] font-black text-[var(--ink-faint)] uppercase ml-1">Cloudflare 账号 ID (Account ID)</label>
             <input
               type="text"
               placeholder="在 Cloudflare 控制台右侧栏或 R2 概览页可见"
               value={r2Form.accountId}
               onChange={e => r2Update('accountId', e.target.value)}
-              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
+              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-md px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
             />
           </div>
 
           <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">存储桶名称 (Bucket)</label>
+            <label className="text-[10px] font-black text-[var(--ink-faint)] uppercase ml-1">存储桶名称 (Bucket)</label>
             <input
               type="text"
               placeholder="例如: meayu-blog-images"
               value={r2Form.bucket}
               onChange={e => r2Update('bucket', e.target.value)}
-              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
+              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-md px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
             />
           </div>
 
           <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">公开访问地址 (Public Base URL)</label>
+            <label className="text-[10px] font-black text-[var(--ink-faint)] uppercase ml-1">公开访问地址 (Public Base URL)</label>
             <input
               type="text"
               placeholder="例如: https://pub-xxxx.r2.dev（或绑定的自定义域）"
               value={r2Form.publicBaseUrl}
               onChange={e => r2Update('publicBaseUrl', e.target.value)}
-              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
+              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-md px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
             />
           </div>
 
           <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Access Key ID</label>
+            <label className="text-[10px] font-black text-[var(--ink-faint)] uppercase ml-1">Access Key ID</label>
             <input
               type="text"
               placeholder="R2 API 令牌的 Access Key ID"
               value={r2Form.accessKeyId}
               onChange={e => r2Update('accessKeyId', e.target.value)}
-              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
+              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-md px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
             />
           </div>
 
           <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Secret Access Key</label>
+            <label className="text-[10px] font-black text-[var(--ink-faint)] uppercase ml-1">Secret Access Key</label>
             <input
               type="password"
               placeholder="R2 API 令牌的 Secret（只显示一次，请妥善保存）"
               value={r2Form.secretAccessKey}
               onChange={e => r2Update('secretAccessKey', e.target.value)}
-              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
+              className="w-full paper-card border border-slate-200 dark:border-slate-700 rounded-md px-4 py-3 text-sm outline-none mt-1 font-mono text-slate-700 dark:text-slate-200"
             />
-            <p className="text-[10px] text-slate-400 mt-1 ml-1">显示 ****末四位 表示已保存且未修改；要更换密钥直接输入新值再保存。</p>
+            <p className="text-[10px] text-[var(--ink-faint)] mt-1 ml-1">显示 ****末四位 表示已保存且未修改；要更换密钥直接输入新值再保存。</p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
               onClick={handleTestR2}
               disabled={isTestingR2}
-              className="flex-1 py-3 rounded-2xl text-sm font-black shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2 bg-pink-500 text-white hover:bg-pink-600 disabled:opacity-50"
+              className="flex-1 py-3 rounded-md text-sm font-black shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2 bg-[var(--accent)] text-white hover:bg-pink-600 disabled:opacity-50"
             >
               {isTestingR2 ? <Loader2 size={16} className="animate-spin" /> : <PlugZap size={16} />}
               测试连接
@@ -185,7 +185,7 @@ export default function GallerySection({ formData, handleUpdate, pushToQueue }: 
             <button
               onClick={handleSaveR2}
               disabled={isSavingR2}
-              className="flex-1 py-3 bg-[var(--accent)] text-white rounded-2xl text-sm font-black shadow-lg hover:bg-[var(--accent)] transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-1 py-3 bg-[var(--accent)] text-white rounded-md text-sm font-black shadow-lg hover:bg-[var(--accent)] transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isSavingR2 ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               保存配置
@@ -200,7 +200,7 @@ export default function GallerySection({ formData, handleUpdate, pushToQueue }: 
                 exit={{ opacity: 0, height: 0 }}
                 className="overflow-hidden"
               >
-                <div className={`p-4 rounded-2xl border flex items-center gap-3 ${r2TestResult.success ? 'bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400' : 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400'}`}>
+                <div className={`p-4 rounded-md border flex items-center gap-3 ${r2TestResult.success ? 'bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400' : 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400'}`}>
                   <span className="text-xl">{r2TestResult.success ? '✓' : '✕'}</span>
                   <span className="text-sm font-bold leading-relaxed">{r2TestResult.msg}</span>
                 </div>

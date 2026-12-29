@@ -12,7 +12,7 @@ export default function BlogPathWarning() {
   if (getBlogRoot()) return null;
 
   return (
-    <div className="mb-6 px-5 py-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-left">
+    <div className="mb-6 px-5 py-4 rounded-md border border-[var(--accent-soft)] bg-[color-mix(in_oklab,var(--accent)_8%,transparent)] text-left">
       <p className="text-xs font-black text-amber-700 dark:text-amber-300 mb-1">
         还没设置博客目录
       </p>

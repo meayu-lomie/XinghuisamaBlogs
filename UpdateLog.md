@@ -1,5 +1,13 @@
 # 更新日志与改造记录
 
+## 2026-12-29 · 全站纸面刊物风补全与管理端运行模式根治（本地完成待验收）
+
+- **运行模式根治（方案甲）**：`launcher.py` 源码环境默认固定走 `npm run dev` 开发源码模式（支持 HMR，不再自动加载 `.next/standalone` 旧产物），显式 `--prod` / `BLOG_PROD=1` 或 PyInstaller 打包后才走生产包；移走过期 2026-11-24 standalone 包；`next.config.ts` 关闭 `ignoreBuildErrors`，`npm run build` 实测通过；新增 `my-blog-manager/scripts/build-prod.bat`。
+- **样式源统一（方案乙）**：新增 `scripts/sync-theme-css.py`，以博客端 `globals.css` 的 2–2c 变量/色板与 4–8 纸面映射/`.prose` 排版为唯一源同步到管理端（`--check` 校验一致）；管理端「预览成稿」直接挂载 `.prose` 不再另写一份样式；修正博客端桌面媒体查询里代码块 `0.875rem` 圆角覆盖为 `6px`。
+- **纯展示组件两端同源**：`TimelineClient` / `TimelineNode` / `AboutClient` / `ClientTOC` 两端同骨架（管理端通过 `getHref`、`privateSlugs`、`headerAction` 注入编辑入口与私密标识）；`lib/markdown.ts` / `rehype-slug.ts` / `datetime.ts` 同步到管理端，详情页 TOC 目录由服务端锚点生成。
+- **博客端剩余页面 100% 补齐**：说说改为短讯时间线、时间线改为编年横线目录（去掉矩阵/节点双模式切换）、标签总览改为索引目录、标签详情与目录流统一、照片墙去阴影去大圆角、项目页改为作品目录行、关于页改为细线 Tab 与无卡片热力图；404/错误页同步纸面刊物风；删除零引用的 `SearchBar.tsx`。
+- **管理端外壳收敛**：杂谈列表改为横线目录 + 常驻编辑/删除/私密锁标（支持只看私密筛选）；杂谈详情改为博客详情排版 + 「修改此篇」；草稿箱改为横线列表并剥离 HTML 标签预览；编辑器、说说、照片墙、项目、5 个设置分区圆角统一收敛 `rounded-md`、去卡片浮起、清理 pink/amber/slate 残留色。
+
 ## 2026-12-29 · 阶段三（A + B + C 代码项）：创作字段闭环、系列知识网络与公开隐私保护
 
 - **批次 A（创作与元数据闭环）**：

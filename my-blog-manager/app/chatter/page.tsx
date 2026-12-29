@@ -5,58 +5,52 @@ import matter from 'gray-matter';
 import ChatterBoard from './ChatterBoard';
 import { getBlogDir } from '../../lib/blog-paths';
 import { siteConfig } from '../../siteConfig';
+import { excerpt } from '../../lib/excerpt';
+import BlogPathWarning from '../../components/BlogPathWarning';
 
-// 管理端是本机控制台，内容随时会被后端改写（发布杂谈/说说、改相册等），
-// 页面必须在每次请求时实时读盘，不能被构建期静态化固化。
 export const dynamic = 'force-dynamic';
 
-
 export const metadata = {
-  title: "杂谈 | " + siteConfig.authorName + " の 控制台",
+  title: '杂谈 | ' + siteConfig.authorName + ' の 控制台',
   description: siteConfig.chatterDescription,
 };
 
 export default function ChatterPage() {
-  // 内容只存在博客目录里（管理端写入也写那边），所以这里要读博客目录
   const chattersDirectory = getBlogDir('chatters');
-  let chatters: Array<ChatterListItem & { tags: string[]; content: string }> = [];
+  let chatters: Array<ChatterListItem & { tags: string[]; content: string; isPrivate: boolean }> = [];
 
   try {
-    if (!chattersDirectory) {
-      console.warn('未配置博客物理路径，无法读取杂谈列表');
-    } else if (!fs.existsSync(chattersDirectory)) {
+    if (chattersDirectory && !fs.existsSync(chattersDirectory)) {
       fs.mkdirSync(chattersDirectory, { recursive: true });
     }
-
-    const fileNames = chattersDirectory
-      ? fs.readdirSync(chattersDirectory).filter(fileName => fileName.endsWith('.md'))
-      : [];
+    const fileNames = chattersDirectory ? fs.readdirSync(chattersDirectory).filter(f => f.endsWith('.md')) : [];
 
     chatters = fileNames.map(fileName => {
       const slug = fileName.replace(/\.md$/, '');
-      const fileContents = fs.readFileSync(path.join(chattersDirectory, fileName), 'utf8');
-      const { data, content } = matter(fileContents);
-
+      const { data, content } = matter(fs.readFileSync(path.join(chattersDirectory, fileName), 'utf8'));
+      const summary = typeof data.summary === 'string' && data.summary.trim() ? data.summary : excerpt(data.description || content, 90);
       return {
         slug,
         title: data.title || '',
-        date: data.date || '1970-01-01', // 核心修复：加上日期兜底防崩溃
-        tags: data.tags || [],
+        date: String(data.date || '1970-01-01'),
+        tags: Array.isArray(data.tags) ? data.tags : [],
+        summary,
+        description: summary,
+        series: typeof data.series === 'string' ? data.series : '',
         mood: data.mood || '',
         cover: data.cover || '',
         isPrivate: Boolean(data.private),
-        content: content.replace(/^#+ .*\n/m, '')
+        content: content,
       };
-    }).sort((a, b) => (new Date(b.date).getTime() - new Date(a.date).getTime()));
+    }).sort((a, b) => new Date(String(b.date)).getTime() - new Date(String(a.date)).getTime());
   } catch (e) {
-    console.error("读取杂谈文件失败:", e);
+    console.error('读取杂谈文件失败:', e);
   }
 
   return (
-    <div className="min-h-screen relative pb-10">
-      <div>
-        <ChatterBoard chatters={chatters} />
-      </div>
+    <div className="min-h-screen relative pb-16">
+      <BlogPathWarning />
+      <ChatterBoard chatters={chatters} />
     </div>
   );
 }

@@ -91,12 +91,12 @@ import { useEscapeClose } from '../../lib/use-escape-close';
         {deleteModal.isOpen && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDeleteModal({ ...deleteModal, isOpen: false })} className="absolute inset-0 bg-slate-900/40" />
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative w-full max-w-sm paper-card-strong rounded-2xl shadow-lg border border-[var(--card-border)] p-10 text-center">
-              <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6"><AlertTriangle className="text-red-500" /></div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">确认删除？</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative w-full max-w-sm paper-card-strong rounded-md shadow-lg border border-[var(--card-border)] p-10 text-center">
+              <div className="w-16 h-16 bg-red-500/10 rounded-md flex items-center justify-center mx-auto mb-6"><AlertTriangle className="text-[var(--danger)]" /></div>
+              <h3 className="text-xl font-black text-[var(--ink)] mb-2">确认删除？</h3>
               <p className="text-sm text-slate-500 mb-8 leading-relaxed">该操作会加入待保存，并清空相关数据</p>
               <div className="flex gap-3">
-                <button onClick={() => setDeleteModal({ ...deleteModal, isOpen: false })} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl text-xs font-black uppercase">取消</button>
+                <button onClick={() => setDeleteModal({ ...deleteModal, isOpen: false })} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-[var(--ink-soft)] rounded-md text-xs font-black uppercase">取消</button>
                 <button onClick={() => {
                    let next;
                    if(deleteModal.type === 'album') next = editableAlbums.filter(a => a.id !== deleteModal.id);
@@ -110,7 +110,7 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                    }
                    if(next) { setEditableAlbums(next); syncToQueue(next); }
                    setDeleteModal({ ...deleteModal, isOpen: false });
-                }} className="flex-1 py-4 bg-red-500 text-white rounded-2xl text-xs font-black uppercase">确认删除</button>
+                }} className="flex-1 py-4 bg-red-500 text-white rounded-md text-xs font-black uppercase">确认删除</button>
               </div>
             </motion.div>
           </div>
@@ -121,14 +121,14 @@ import { useEscapeClose } from '../../lib/use-escape-close';
           <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
             {/* 核心修复 1：去掉了 onClick 属性，防止误触关闭！ */}
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/60" />
-            <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative w-full max-w-md paper-card-strong rounded-2xl border border-[var(--card-border)] p-8 shadow-lg">
+            <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative w-full max-w-md paper-card-strong rounded-md border border-[var(--card-border)] p-8 shadow-lg">
               <h2 className="text-2xl font-black mb-6 dark:text-white">{albumModal.mode === 'add' ? '创建新相册' : '修改相册属性'}</h2>
               <div className="space-y-5">
-                <input type="text" value={albumModal.data.title || ''} onChange={e => setAlbumModal({...albumModal, data: {...albumModal.data, title: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-2xl px-5 py-3.5 dark:text-white outline-none border border-transparent focus:border-[var(--accent)]" placeholder="相册名称" />
-                <textarea value={albumModal.data.description || ''} onChange={e => setAlbumModal({...albumModal, data: {...albumModal.data, description: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-2xl px-5 py-3.5 dark:text-white h-24 outline-none border border-transparent focus:border-[var(--accent)] resize-none" placeholder="描述这段记忆…" />
+                <input type="text" value={albumModal.data.title || ''} onChange={e => setAlbumModal({...albumModal, data: {...albumModal.data, title: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-md px-5 py-3.5 dark:text-white outline-none border border-transparent focus:border-[var(--accent)]" placeholder="相册名称" />
+                <textarea value={albumModal.data.description || ''} onChange={e => setAlbumModal({...albumModal, data: {...albumModal.data, description: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-md px-5 py-3.5 dark:text-white h-24 outline-none border border-transparent focus:border-[var(--accent)] resize-none" placeholder="描述这段记忆…" />
 
                 <div className="relative group">
-                   <input type="text" value={albumModal.data.cover || ''} onChange={e => setAlbumModal({...albumModal, data: {...albumModal.data, cover: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-2xl px-5 py-3.5 pr-14 dark:text-white outline-none border border-transparent focus:border-[var(--accent)]" placeholder="封面图片 URL" />
+                   <input type="text" value={albumModal.data.cover || ''} onChange={e => setAlbumModal({...albumModal, data: {...albumModal.data, cover: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-md px-5 py-3.5 pr-14 dark:text-white outline-none border border-transparent focus:border-[var(--accent)]" placeholder="封面图片 URL" />
                    <button onClick={() => { setImgToolTarget('album'); setIsImgToolOpen(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--accent)] text-white hover:bg-[var(--accent)] transition-colors shadow-md" title="唤起图床">
                       <CloudUpload size={18} />
                    </button>
@@ -137,7 +137,7 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                 {/* 私密相册：前台博客完全隐藏，仅管理端可见 */}
                 <label className="flex items-center justify-between gap-4 cursor-pointer select-none p-3 bg-black/5 dark:bg-white/5 rounded-xl border border-[var(--card-border)] hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
                   <span className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
-                    <Lock size={15} className={albumModal.data.private ? 'text-amber-500' : 'text-slate-400'} />
+                    <Lock size={15} className={albumModal.data.private ? 'text-[var(--accent)]' : 'text-[var(--ink-faint)]'} />
                     私密相册（博客前台完全隐藏）
                   </span>
                   <button
@@ -160,7 +160,7 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                     next = editableAlbums.map(a => a.id === albumModal.data.id ? { ...a, ...albumModal.data } : a);
                   }
                   setEditableAlbums(next); syncToQueue(next); setAlbumModal({ ...albumModal, isOpen: false });
-                }} className="flex-1 py-4 bg-[var(--accent)] text-white rounded-2xl font-black shadow-lg flex items-center justify-center gap-2 hover:bg-[var(--accent)] transition-colors"><Save size={18} /> 加入待保存</button>
+                }} className="flex-1 py-4 bg-[var(--accent)] text-white rounded-md font-black shadow-lg flex items-center justify-center gap-2 hover:bg-[var(--accent)] transition-colors"><Save size={18} /> 加入待保存</button>
               </div>
             </motion.div>
           </div>
@@ -171,18 +171,18 @@ import { useEscapeClose } from '../../lib/use-escape-close';
           <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
             {/* 核心修复 1：同样去掉 onClick 误触关闭 */}
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/60" />
-            <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative w-full max-w-md paper-card-strong rounded-2xl border border-[var(--card-border)] p-8 shadow-lg">
+            <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative w-full max-w-md paper-card-strong rounded-md border border-[var(--card-border)] p-8 shadow-lg">
               <h2 className="text-2xl font-black mb-6 dark:text-white">{photoModal.mode === 'add' ? '添加新照片' : '修改照片描述'}</h2>
               <div className="space-y-5">
                 {photoModal.mode === 'add' && (
                   <div className="relative group">
-                    <input type="text" value={photoModal.data.url || ''} onChange={e => setPhotoModal({...photoModal, data: {...photoModal.data, url: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-2xl px-5 py-3.5 pr-14 dark:text-white outline-none border border-transparent focus:border-[var(--accent)]" placeholder="照片直链 URL" />
+                    <input type="text" value={photoModal.data.url || ''} onChange={e => setPhotoModal({...photoModal, data: {...photoModal.data, url: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-md px-5 py-3.5 pr-14 dark:text-white outline-none border border-transparent focus:border-[var(--accent)]" placeholder="照片直链 URL" />
                     <button onClick={() => { setImgToolTarget('photo'); setIsImgToolOpen(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--accent)] text-white hover:bg-[var(--accent)] transition-colors shadow-md">
                         <CloudUpload size={18} />
                     </button>
                   </div>
                 )}
-                <textarea value={photoModal.data.caption || ''} onChange={e => setPhotoModal({...photoModal, data: {...photoModal.data, caption: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-2xl px-5 py-3.5 dark:text-white h-24 outline-none border border-transparent focus:border-[var(--accent)] resize-none" placeholder="为这张照片写点什么…" />
+                <textarea value={photoModal.data.caption || ''} onChange={e => setPhotoModal({...photoModal, data: {...photoModal.data, caption: e.target.value}})} className="w-full bg-slate-100 dark:bg-black/20 rounded-md px-5 py-3.5 dark:text-white h-24 outline-none border border-transparent focus:border-[var(--accent)] resize-none" placeholder="为这张照片写点什么…" />
               </div>
               <div className="mt-8 flex gap-3">
                 <button onClick={() => setPhotoModal({ ...photoModal, isOpen: false })} className="flex-1 py-3 text-slate-500 font-bold uppercase text-xs hover:text-slate-800 dark:hover:text-white transition-colors">取消</button>
@@ -195,7 +195,7 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                   const next = [...editableAlbums];
                   setEditableAlbums(next); setCurrentAlbum({...album}); syncToQueue(next);
                   setPhotoModal({ ...photoModal, isOpen: false });
-                }} className="flex-1 py-4 bg-[var(--accent)] text-white rounded-2xl font-black shadow-lg flex items-center justify-center gap-2 hover:bg-[var(--accent)] transition-colors"><Save size={18} /> 加入待保存</button>
+                }} className="flex-1 py-4 bg-[var(--accent)] text-white rounded-md font-black shadow-lg flex items-center justify-center gap-2 hover:bg-[var(--accent)] transition-colors"><Save size={18} /> 加入待保存</button>
               </div>
             </motion.div>
           </div>
@@ -209,8 +209,8 @@ import { useEscapeClose } from '../../lib/use-escape-close';
             <div className="animate-fade-in-up">
               <div className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
                 <div>
-                  <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-widest mb-2 transition-colors duration-700">照片墙</h1>
-                  <p className="text-slate-600 dark:text-slate-400 font-medium tracking-wider transition-colors duration-700">随手拍下的一些照片</p>
+                  <h1 className="text-4xl md:text-5xl font-black text-[var(--ink)] tracking-widest mb-2 transition-colors duration-700">照片墙</h1>
+                  <p className="text-[var(--ink-soft)] font-medium tracking-wider transition-colors duration-700">随手拍下的一些照片</p>
                 </div>
 
                 <div className="relative w-full md:w-80 group">
@@ -218,7 +218,7 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                   <input
                     type="text" placeholder="搜索相册或描述…" value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-12 pl-12 pr-4 paper-card border border-[var(--card-border)] rounded-full text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] shadow-sm transition-all"
+                    className="w-full h-12 pl-12 pr-4 paper-card border border-[var(--card-border)] rounded-full text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] shadow-sm transition-all"
                   />
                 </div>
               </div>
@@ -226,10 +226,10 @@ import { useEscapeClose } from '../../lib/use-escape-close';
               <div className={`transition-opacity duration-300 ${isTransitioning ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
                 {activeQuery && matchedPhotos.length > 0 && (
                   <div className="mb-16">
-                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-6 flex items-center gap-2">匹配的照片 ({matchedPhotos.length})</h3>
+                    <h3 className="text-xl font-bold text-[var(--ink)] mb-6 flex items-center gap-2">匹配的照片 ({matchedPhotos.length})</h3>
                     <div className="columns-1 sm:columns-2 md:columns-4 gap-6 space-y-6">
                       {matchedPhotos.map((photo, i) => (
-                        <div key={i} onClick={() => setSelectedImage(photo)} className="break-inside-avoid relative group rounded-2xl overflow-hidden shadow-lg hover:scale-[1.02] transition-transform">
+                        <div key={i} onClick={() => setSelectedImage(photo)} className="break-inside-avoid relative group rounded-md overflow-hidden shadow-lg hover:scale-[1.02] transition-transform">
                           <img src={photo.url} alt={photo.caption || ""} className="w-full h-auto object-cover" />
                         </div>
                       ))}
@@ -240,9 +240,9 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-20 mt-10">
                   {!activeQuery && (
                     <div onClick={() => setAlbumModal({ isOpen: true, mode: 'add', data: {} })} className="group cursor-pointer flex flex-col items-center">
-                        <div className="relative w-[85%] aspect-[4/3] mb-8 border-4 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl flex flex-col items-center justify-center bg-white/10 dark:bg-white/5 hover:border-[var(--accent)] transition-all duration-500">
-                          <Plus size={48} className="text-slate-400 group-hover:text-[var(--accent)] group-hover:rotate-90 transition-all duration-500" />
-                          <span className="mt-4 text-[10px] font-black uppercase tracking-widest text-slate-400">创建新相册</span>
+                        <div className="relative w-[85%] aspect-[4/3] mb-8 border-4 border-dashed border-slate-300 dark:border-slate-700 rounded-md flex flex-col items-center justify-center bg-white/10 dark:bg-white/5 hover:border-[var(--accent)] transition-all duration-500">
+                          <Plus size={48} className="text-[var(--ink-faint)] group-hover:text-[var(--accent)] group-hover:rotate-90 transition-all duration-500" />
+                          <span className="mt-4 text-[10px] font-black uppercase tracking-widest text-[var(--ink-faint)]">创建新相册</span>
                         </div>
                     </div>
                   )}
@@ -250,8 +250,8 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                   {matchedAlbums.map((album) => (
                     <div key={album.id} className="group cursor-pointer flex flex-col items-center relative">
                       <div className="absolute top-0 right-0 z-50 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all -translate-x-4 group-hover:translate-x-0">
-                         <button onClick={(e) => { e.stopPropagation(); setAlbumModal({ isOpen: true, mode: 'edit', data: album }); }} className="p-2.5 bg-[var(--accent)] text-white rounded-xl shadow-lg hover:scale-110 transition-transform"><Edit3 size={16}/></button>
-                         <button onClick={(e) => { e.stopPropagation(); setDeleteModal({ isOpen: true, type: 'album', id: album.id, title: album.title }); }} className="p-2.5 bg-red-500 text-white rounded-xl shadow-lg hover:scale-110 transition-transform"><Trash2 size={16}/></button>
+                         <button onClick={(e) => { e.stopPropagation(); setAlbumModal({ isOpen: true, mode: 'edit', data: album }); }} className="p-2.5 bg-[var(--accent)] text-white rounded-xl shadow-lg hover:opacity-95 transition-transform"><Edit3 size={16}/></button>
+                         <button onClick={(e) => { e.stopPropagation(); setDeleteModal({ isOpen: true, type: 'album', id: album.id, title: album.title }); }} className="p-2.5 bg-red-500 text-white rounded-xl shadow-lg hover:opacity-95 transition-transform"><Trash2 size={16}/></button>
                       </div>
 
                       <div onClick={() => { setSearchQuery(''); setCurrentAlbum(album); }} className="relative w-[85%] aspect-[4/3] mb-8">
@@ -261,21 +261,21 @@ import { useEscapeClose } from '../../lib/use-escape-close';
                         <div className="absolute inset-0 bg-slate-200 dark:bg-slate-600 rounded-[4px] shadow-lg transform -rotate-3 -translate-x-2 -translate-y-1 group-hover:-rotate-6 transition-all duration-500 border-[6px] border-white dark:border-slate-200 overflow-hidden opacity-80 z-10">
                            {album.photos[1] && <img src={album.photos[1].url} className="w-full h-full object-cover grayscale-[50%]" alt="" />}
                         </div>
-                        <div className="absolute inset-0 bg-white dark:bg-slate-200 rounded-[4px] shadow-lg border-[6px] border-white dark:border-slate-200 overflow-hidden z-20 transform group-hover:-translate-y-2 group-hover:scale-105 transition-all duration-500">
+                        <div className="absolute inset-0 bg-white dark:bg-slate-200 rounded-[4px] shadow-lg border-[6px] border-white dark:border-slate-200 overflow-hidden z-20 transform group- group-hover:opacity-95 transition-all duration-500">
                           <img src={album.cover} alt={album.title} className="w-full h-full object-cover" />
                         </div>
                       </div>
 
                       <div className="text-center px-4 w-full" onClick={() => setCurrentAlbum(album)}>
                         <div className="flex items-center justify-center gap-2 mb-1">
-                          <h2 className="text-xl font-bold text-slate-900 dark:text-white transition-colors group-hover:text-[var(--accent)]">{album.title}</h2>
+                          <h2 className="text-xl font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">{album.title}</h2>
                           {album.private && (
-                            <span title="私密相册，博客前台不显示" className="inline-flex items-center gap-1 text-[10px] font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
+                            <span title="私密相册，博客前台不显示" className="inline-flex items-center gap-1 text-[10px] font-black text-amber-600 dark:text-amber-400 bg-[color-mix(in_oklab,var(--accent)_8%,transparent)] px-2 py-0.5 rounded-lg border border-[var(--accent-soft)]">
                               <Lock size={10} /> 私密
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-1">{album.description}</p>
+                        <p className="text-sm text-[var(--ink-soft)] line-clamp-1">{album.description}</p>
                       </div>
                     </div>
                   ))}
@@ -288,27 +288,27 @@ import { useEscapeClose } from '../../lib/use-escape-close';
             <div className="animate-fade-in-up">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4 border-b border-slate-300/50 dark:border-slate-700/50 pb-6">
                 <div>
-                  <button onClick={() => setCurrentAlbum(null)} className="group flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-[var(--accent)] mb-4 transition-colors">
+                  <button onClick={() => setCurrentAlbum(null)} className="group flex items-center gap-1.5 text-sm font-bold text-[var(--ink-soft)] hover:text-[var(--accent)] mb-4 transition-colors">
                     <div className="paper-card p-1.5 rounded-lg border border-[var(--card-border)] shadow-sm"><X size={16} /></div> 返回照片墙
                   </button>
-                  <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-wider mb-2">{currentAlbum.title}</h1>
+                  <h1 className="text-4xl md:text-5xl font-black text-[var(--ink)] tracking-wider mb-2">{currentAlbum.title}</h1>
                 </div>
-                <button onClick={() => setAlbumModal({ isOpen: true, mode: 'edit', data: currentAlbum })} className="px-5 py-2.5 rounded-2xl paper-card border border-[var(--card-border)] text-xs font-black uppercase text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-all shadow-sm">相册属性</button>
+                <button onClick={() => setAlbumModal({ isOpen: true, mode: 'edit', data: currentAlbum })} className="px-5 py-2.5 rounded-md paper-card border border-[var(--card-border)] text-xs font-black uppercase text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-all shadow-sm">相册属性</button>
               </div>
 
               <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6">
 
-                <div onClick={() => setPhotoModal({ isOpen: true, mode: 'add', data: {} })} className="break-inside-avoid group cursor-pointer border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl min-h-[200px] flex flex-col items-center justify-center bg-white/10 hover:border-[var(--accent)] transition-all duration-500">
-                   <Plus size={32} className="text-slate-400 group-hover:text-[var(--accent)] transition-all" />
-                   <span className="mt-3 text-[10px] font-black uppercase tracking-widest text-slate-400">添加照片</span>
+                <div onClick={() => setPhotoModal({ isOpen: true, mode: 'add', data: {} })} className="break-inside-avoid group cursor-pointer border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-md min-h-[200px] flex flex-col items-center justify-center bg-white/10 hover:border-[var(--accent)] transition-all duration-500">
+                   <Plus size={32} className="text-[var(--ink-faint)] group-hover:text-[var(--accent)] transition-all" />
+                   <span className="mt-3 text-[10px] font-black uppercase tracking-widest text-[var(--ink-faint)]">添加照片</span>
                 </div>
 
                 {currentAlbum.photos.map((photo, index) => (
-                  <div key={index} className="break-inside-avoid relative group rounded-2xl overflow-hidden shadow-lg bg-white/20 border border-[var(--card-border)] transition-all duration-500 hover:scale-[1.02] cursor-pointer">
+                  <div key={index} className="break-inside-avoid relative group rounded-md overflow-hidden shadow-lg bg-white/20 border border-[var(--card-border)] transition-all duration-500 hover:scale-[1.02] cursor-pointer">
 
                     <div className="absolute top-3 left-3 z-30 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">
                       <button onClick={(e) => { e.stopPropagation(); setPhotoModal({ isOpen: true, mode: 'edit', index, data: photo }); }} className="w-7 h-7 rounded-lg paper-card-strong text-slate-700 flex items-center justify-center shadow-sm hover:bg-[var(--accent)] hover:text-white transition-all"><Pencil size={12}/></button>
-                      <button onClick={(e) => { e.stopPropagation(); setDeleteModal({ isOpen: true, type: 'photo', photoIndex: index, title: '这张照片' }); }} className="w-7 h-7 rounded-lg paper-card-strong text-red-500 flex items-center justify-center shadow-sm hover:bg-red-500 hover:text-white transition-all"><Trash2 size={12}/></button>
+                      <button onClick={(e) => { e.stopPropagation(); setDeleteModal({ isOpen: true, type: 'photo', photoIndex: index, title: '这张照片' }); }} className="w-7 h-7 rounded-lg paper-card-strong text-[var(--danger)] flex items-center justify-center shadow-sm hover:bg-red-500 hover:text-white transition-all"><Trash2 size={12}/></button>
                     </div>
 
                     <img onClick={() => setSelectedImage(photo)} src={photo.url} alt="" className="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-105" />

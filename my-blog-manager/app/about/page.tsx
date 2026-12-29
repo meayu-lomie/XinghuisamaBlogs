@@ -110,31 +110,23 @@ export default async function AboutPage() {
   });
 
   return (
-    <div className="min-h-screen relative pb-20">
-      <div>
-        <main className="w-[95%] md:w-[90%] max-w-4xl mx-auto mt-24 md:mt-28 relative z-10">
-
-          {/* 控制台专属：编辑入口 */}
-          <div className="flex justify-end mb-6">
+    <div className="min-h-screen relative pb-16 pt-24 md:pt-28">
+      <Suspense fallback={<div className="py-16 text-center text-sm text-[var(--ink-faint)]">正在载入…</div>}>
+        <AboutClient
+          contentHtml={contentHtml}
+          coverImage={coverImage}
+          activities={allActivities}
+          momentLinkOverride="/moments"
+          headerAction={
             <Link
               href="/editor?id=about&type=about"
-              className="px-5 py-2.5 rounded-2xl paper-card border border-[var(--card-border)] text-xs font-black uppercase tracking-widest text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-all shadow-sm flex items-center gap-2"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[var(--accent)] text-white text-xs font-bold hover:opacity-90 transition-opacity"
             >
               编辑关于页
             </Link>
-          </div>
-
-          {/* 注入 About 页面专用的高颜值 Prose 全局样式 */}
-
-          <Suspense fallback={<div className="h-96 flex items-center justify-center text-slate-500 font-bold animate-pulse">正在载入…</div>}>
-            <AboutClient
-              contentHtml={contentHtml}
-              coverImage={coverImage}
-              activities={allActivities}
-            />
-          </Suspense>
-        </main>
-      </div>
+          }
+        />
+      </Suspense>
     </div>
   );
 }

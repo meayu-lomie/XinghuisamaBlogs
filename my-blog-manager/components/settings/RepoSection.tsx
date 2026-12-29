@@ -66,13 +66,13 @@ export default function RepoSection() {
   };
 
   return (
-    <motion.section initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="paper-card border border-[var(--card-border)] dark:border-[var(--card-border)] rounded-2xl p-8 shadow-lg relative z-10">
+    <motion.section initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="paper-card border border-[var(--card-border)] dark:border-[var(--card-border)] rounded-md p-8 shadow-lg relative z-10">
       <div className="flex justify-between items-center mb-8">
         <h2 className="text-xl font-black text-[var(--ink)] dark:text-white flex items-center gap-2">项目仓库设置</h2>
       </div>
 
       <div className="space-y-8">
-        <div className="bg-slate-100/50 dark:bg-white/5 p-5 rounded-2xl border border-[var(--card-border)] dark:border-[var(--card-border)]">
+        <div className="bg-slate-100/50 dark:bg-white/5 p-5 rounded-md border border-[var(--card-border)] dark:border-[var(--card-border)]">
           <div className="flex justify-between items-center mb-3">
             <label className="text-[11px] font-black text-[var(--ink-soft)] dark:text-[var(--ink-soft)] uppercase flex items-center gap-1"><ShieldCheck size={14} className="text-[var(--ink-faint)]" /> 本地博客目录</label>
             <button onClick={testPathConnection} disabled={isCheckingPath} className="text-[10px] paper-card text-[var(--ink-soft)] px-3 py-1 rounded-full font-bold hover:text-[var(--accent)] transition-colors">

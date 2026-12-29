@@ -110,7 +110,7 @@ function SettingsContent() {
         <main className="w-[95%] max-w-7xl mx-auto mt-24 flex flex-col md:flex-row gap-8 items-start relative z-10">
 
           <div className="w-full md:w-72 shrink-0 flex flex-col gap-4">
-            <div className="paper-card border border-[var(--card-border)] dark:border-slate-800/50 rounded-2xl p-4 shadow-sm">
+            <div className="paper-card border border-[var(--card-border)] dark:border-slate-800/50 rounded-md p-4 shadow-sm">
               <p className="text-[10px] font-black text-[var(--ink-faint)] uppercase mb-4 px-3 tracking-[0.2em]">设置分类 · Settings</p>
               <nav className="flex flex-col gap-1" aria-label="设置分类">
                 {menuItems.map((item) => {
