@@ -165,6 +165,11 @@ def update_site_config(payload: Dict[str, Any] = Body(...)):
         "navTitle",
         "navSuffix",
         "navAfter",
+        "hideQq",
+        "hideWechat",
+        "hideEmail",
+        "hideGoogle",
+        "excludePrivateFromPublish",
     }
 
     def apply_updates(path: str) -> int:

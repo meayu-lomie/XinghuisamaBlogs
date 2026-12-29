@@ -5,23 +5,13 @@ import path from 'path';
 import matter from 'gray-matter';
 import { Link } from 'next-view-transitions';
 
-// 核心升级：引入 Next.js 现代统一解析流
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkGfm from 'remark-gfm'; // 挂载 GFM 支持删除线
-import remarkMath from 'remark-math';
-import remarkRehype from 'remark-rehype';
-import rehypeHighlight from 'rehype-highlight';
-import rehypeStringify from 'rehype-stringify';
-import rehypeRaw from 'rehype-raw';
-import rehypeSanitize from 'rehype-sanitize';
-import { sanitizeSchema } from '../../../lib/sanitize-schema';
-import { rehypeFigcaption } from '../../../lib/rehype-figcaption';
-import { rehypeSlug, type TocEntry } from '../../../lib/rehype-slug';
-import rehypeKatex from 'rehype-katex';
+import { renderMarkdownHtml } from '../../../lib/markdown';
+import { excerpt } from '../../../lib/excerpt';
+import { parseSiteDate } from '../../../lib/datetime';
+import type { TocEntry } from '../../../lib/rehype-slug';
 
-// 引入神仙代码高亮主题（Atom One Dark）
 import 'highlight.js/styles/atom-one-dark.css';
+import 'katex/dist/katex.min.css';
 import { siteConfig } from '../../../siteConfig';
 import ClientSocials from '../../../components/ClientSocials';
 import BackButton from '../../../components/BackButton';
@@ -30,172 +20,111 @@ import CodeCopy from '../../../components/CodeCopy';
 import Avatar from '../../../components/Avatar';
 import ReadingProgressBar from '../../../components/ReadingProgressBar';
 import ArticleImageZoom from '../../../components/ArticleImageZoom';
+import LinkPreviewCard from '../../../components/LinkPreviewCard';
 
 export async function generateStaticParams() {
   const chattersDirectory = path.join(process.cwd(), 'chatters');
   if (!fs.existsSync(chattersDirectory)) return [];
-  const filenames = fs.readdirSync(chattersDirectory);
-  return filenames
+  return fs.readdirSync(chattersDirectory)
     .filter((name) => {
       if (!name.endsWith('.md')) return false;
       try {
-        const { data } = matter(fs.readFileSync(path.join(chattersDirectory, name), 'utf8'));
-        return !data.private;
+        return !matter(fs.readFileSync(path.join(chattersDirectory, name), 'utf8')).data.private;
       } catch {
         return true;
       }
     })
-    .map((name) => ({
-      slug: name.replace(/\.md$/, ''),
-    }));
+    .map((name) => ({ slug: name.replace(/\.md$/, '') }));
 }
 
 const getChatterData = cache(async (slug: string) => {
-  // 防目录穿越：slug 来自 URL，只允许纯文件名
-  if (!slug || slug.includes('/') || slug.includes('\\') || slug.includes('..')) {
-    notFound();
-  }
+  if (!slug || slug.includes('/') || slug.includes('\\') || slug.includes('..')) notFound();
   const fullPath = path.join(process.cwd(), 'chatters', `${slug}.md`);
-  // 访问不存在的 slug 时抛异常会落到默认错误页，这里直接走 404
-  if (!fs.existsSync(fullPath)) {
-    notFound();
-  }
-  const fileContents = fs.readFileSync(fullPath, 'utf8');
+  if (!fs.existsSync(fullPath)) notFound();
 
-  const { data, content: rawContent } = matter(fileContents);
-  let content = rawContent; // content 后续要做文本预清洗重赋值
-  if (data.private) {
-    notFound();
-  }
+  const { data, content: rawContent } = matter(fs.readFileSync(fullPath, 'utf8'));
+  if (data.private) notFound();
 
-  // ==========================================
-  // 前台渲染清洗区：终极防吞换行 + 安全保护补丁！（从 Post 完美移植）
-  // ==========================================
-
-  // 1. 基础物理清洗：统一换行符，干掉幽灵占位符和纯空格废行
-  content = content.replace(/\r\n/g, '\n');
-  content = content.replace(/[\u200B-\u200D\uFEFF]/g, '');
-  content = content.replace(/^[ \t]+$/gm, '');
-
-  // 2. 强行修复数字列表缺少空格导致无法渲染为列表的 Bug (1.百度 -> 1. 百度)
-  content = content.replace(/^(\s*\d+)\.([^ \n])/gm, '$1. $2');
-
-  // 3. 空间隔离防吞换行阵法（绝对不伤代码块！）
-  const blocks = content.split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g);
-  content = blocks.map((block, index) => {
-    // 奇数索引是代码块
-    if (index % 2 === 1) {
-      // 安全注入：如果代码块没写明语言，只在开头安全补上 cpp，绝不破坏结尾！
-      if (/^```[ \t]*(\n|$)/.test(block)) {
-         return block.replace(/^```[ \t]*/, '```cpp');
-      }
-      return block;
-    }
-
-    // 偶数索引是正文。把 3 个以上的连续 \n 替换为真实的 <br> 标签。
-    // （3 个 \n 相当于中间空了 1 行真正的空白）
-    return block.replace(/\n{3,}/g, (match) => {
-      const brCount = match.length - 2;
-      return '\n\n' + '<br>'.repeat(brCount) + '\n\n';
-    });
-  }).join('');
-
-  // ==========================================
-
-  // ---- 阅读统计：正文纯文本字数 + 阅读时长（中文按 300 字/分钟） ----
-  const plainText = content.replace(/```[\s\S]*?```/g, ' ').replace(/~~~[\s\S]*?~~~/g, ' ');
+  const content = rawContent;
+  const plainText = content.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, ' ');
   const charCount = plainText.replace(/\s/g, '').length;
   const readingMinutes = Math.max(1, Math.ceil(charCount / 300));
 
-
-  const processedContent = await unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkMath)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeRaw)
-    .use(rehypeHighlight, {
-      detect: true,
-      ignoreMissing: true,
-      subset: ['cpp', 'c', 'python', 'java', 'javascript', 'typescript', 'go', 'rust', 'bash', 'json', 'html', 'css', 'sql', 'xml']
-    })
-    .use(rehypeKatex)
-    .use(rehypeSanitize, sanitizeSchema)
-    .use(rehypeFigcaption)
-    .use(rehypeSlug)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(content);
-
-  const tocItems: TocEntry[] = Array.isArray(processedContent.data.toc) ? (processedContent.data.toc as TocEntry[]) : [];
+  const rendered = await renderMarkdownHtml(content, true);
+  const summary = (typeof data.summary === 'string' && data.summary.trim())
+    ? data.summary.trim()
+    : (typeof data.description === 'string' ? data.description.trim() : '');
 
   return {
     slug,
-    contentHtml: processedContent.toString(),
+    contentHtml: rendered.html,
     title: data.title || '无标题',
-    date: data.date,
-    mood: data.mood,
-    summary: typeof data.summary === 'string' ? data.summary : '',
-    tags: data.tags && Array.isArray(data.tags) ? data.tags : [],
-    cover: data.cover || siteConfig.defaultPostCover,
+    date: String(data.date || ''),
+    mood: data.mood || '',
+    summary,
+    series: typeof data.series === 'string' ? data.series.trim() : '',
+    tags: Array.isArray(data.tags) ? data.tags : [],
+    cover: data.cover || siteConfig.defaultPostCover || '',
     charCount,
     readingMinutes,
-    tocItems
+    tocItems: rendered.toc,
   };
 });
 
-/** 相邻文章：按日期降序，prev = 更新的一篇，next = 更早的一篇 */
-const getPrevNext = cache((currentSlug: string) => {
-  const chattersDirectory = path.join(process.cwd(), 'chatters');
+type AdjacentItem = { slug: string; title: string; date: string; series: string };
+
+const listPublicPosts = cache((): AdjacentItem[] => {
+  const dir = path.join(process.cwd(), 'chatters');
   let fileNames: string[] = [];
-  try { fileNames = fs.readdirSync(chattersDirectory).filter(f => f.endsWith('.md')); } catch {}
-
-  const sorted = fileNames.map(f => {
-    const s = f.replace(/\.md$/, '');
-    const c = fs.readFileSync(path.join(chattersDirectory, f), 'utf8');
-    const { data } = matter(c);
+  try { fileNames = fs.readdirSync(dir).filter((f) => f.endsWith('.md')); } catch {}
+  return fileNames.map((f) => {
+    const { data } = matter(fs.readFileSync(path.join(dir, f), 'utf8'));
     if (data.private) return null;
-    return { slug: s, title: data.title || '无标题', date: data.date || '1970-01-01' };
-  }).filter((p): p is { slug: string; title: string; date: string } => Boolean(p))
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return {
+      slug: f.replace(/\.md$/, ''),
+      title: data.title || '无标题',
+      date: String(data.date || '1970-01-01'),
+      series: typeof data.series === 'string' ? data.series.trim() : '',
+    };
+  }).filter((p): p is AdjacentItem => Boolean(p))
+    .sort((a, b) => {
+      const diff = parseSiteDate(b.date).getTime() - parseSiteDate(a.date).getTime();
+      return diff !== 0 ? diff : b.slug.localeCompare(a.slug);
+    });
+});
 
-  const idx = sorted.findIndex(p => p.slug === currentSlug);
+const getPrevNext = cache((currentSlug: string, seriesName?: string) => {
+  const sorted = listPublicPosts();
+  // 若指定系列，优先在系列内部做前后导航（按正序阅读顺序：早期 -> 最新）
+  if (seriesName) {
+    const seriesAsc = sorted.filter((p) => p.series === seriesName).reverse();
+    const sIdx = seriesAsc.findIndex((p) => p.slug === currentSlug);
+    if (sIdx !== -1) {
+      // 系列内按「第 1 篇 -> 第 N 篇」顺序阅读：上一篇=更早一篇(sIdx-1)，下一篇=较新一篇(sIdx+1)
+      return {
+        prev: sIdx > 0 ? seriesAsc[sIdx - 1] : null,
+        next: sIdx < seriesAsc.length - 1 ? seriesAsc[sIdx + 1] : null,
+        inSeries: true,
+      };
+    }
+  }
+  const idx = sorted.findIndex((p) => p.slug === currentSlug);
   return {
     prev: idx > 0 ? sorted[idx - 1] : null,
     next: idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    inSeries: false,
   };
 });
 
 const getRecentChatters = cache((currentSlug: string) => {
-  const chattersDirectory = path.join(process.cwd(), 'chatters');
-  let fileNames: string[] = [];
-  try { fileNames = fs.readdirSync(chattersDirectory).filter(f => f.endsWith('.md')); } catch {}
-  if (!fileNames) return [];
-
-  return fileNames.map(f => {
-    const s = f.replace(/\.md$/, '');
-    const c = fs.readFileSync(path.join(chattersDirectory, f), 'utf8');
-    const { data } = matter(c);
-    if (data.private) return null;
-    return { slug: s, title: data.title || '无标题', date: data.date || '1970-01-01' };
-  }).filter((p): p is { slug: string; title: string; date: string } => Boolean(p))
-    .filter(p => p.slug !== currentSlug)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
+  return listPublicPosts().filter((p) => p.slug !== currentSlug).slice(0, 3);
 });
 
-/**
- * 每篇杂谈独立生成 metadata。
- *
- * UpdateLog 里写过「新增 OpenGraph metadata」，但此前全仓没有任何
- * generateMetadata / openGraph 实现，分享到社交平台时标题与摘要
- * 都是站点默认值。这里按内容补齐。
- */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await getChatterData(slug);
-
   const title = data.title || slug;
-  const description = data.summary || siteConfig.bio;
+  const description = data.summary || excerpt(siteConfig.bio, 80);
   const url = `${siteConfig.siteUrl}/chatter/${slug}`;
   const cover = data.cover || siteConfig.defaultPostCover || siteConfig.avatarUrl;
 
@@ -212,7 +141,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       publishedTime: data.date,
       images: cover ? [{ url: cover }] : undefined,
     },
-    // X/Twitter 分享卡片：沿用同一套 OG 数据
     twitter: {
       card: 'summary_large_image',
       title,
@@ -225,10 +153,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ChatterDetail({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
   const chatterData = await getChatterData(resolvedParams.slug);
-  const recentChatters = getRecentChatters(resolvedParams.slug);
-  const { prev, next } = getPrevNext(resolvedParams.slug);
 
-  const cover = chatterData.cover || siteConfig.defaultPostCover;
+  // 同系列文章（按时间正序：第 1 篇在前）
+  const seriesPosts = chatterData.series
+    ? listPublicPosts().filter((p) => p.series === chatterData.series).reverse()
+    : [];
+  const seriesIndex = seriesPosts.findIndex((p) => p.slug === chatterData.slug);
+  const recentChatters = getRecentChatters(resolvedParams.slug);
+  const { prev, next } = getPrevNext(resolvedParams.slug, chatterData.series || undefined);
+
+  const cover = chatterData.cover || siteConfig.defaultPostCover || '';
   const coverUrl = cover
     ? (/^https?:\/\//.test(cover) ? cover : `${siteConfig.siteUrl}${cover}`)
     : '';
@@ -265,7 +199,14 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
 
           <article className="min-w-0">
             <header className="border-b border-[var(--rule)] pb-6 mb-6">
-              <span className="ed-label">杂谈 · Records</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="ed-label">杂谈 · Records</span>
+                {chatterData.series && (
+                  <a href="#series-nav" className="font-sans text-xs font-bold text-[var(--accent)] hover:underline underline-offset-4">
+                    系列：{chatterData.series}{seriesIndex >= 0 && seriesPosts.length > 1 ? `（第 ${seriesIndex + 1} / ${seriesPosts.length} 篇）` : ''}
+                  </a>
+                )}
+              </div>
               <h1 className="mt-3 text-[26px] sm:text-3xl md:text-[38px] font-black text-[var(--ink)] tracking-[-0.01em] leading-[1.28]">
                 {chatterData.title}
               </h1>
@@ -327,6 +268,7 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
               />
               <CodeCopy containerId="article-content" />
               <ArticleImageZoom />
+              <LinkPreviewCard containerId="article-content" />
 
               <div className="mt-14 pt-5 border-t border-[var(--rule)] flex items-center justify-between font-sans text-xs text-[var(--ink-faint)]">
                 <span>全文完</span>
@@ -334,12 +276,39 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
               </div>
             </div>
 
+            {chatterData.series && seriesPosts.length > 1 && (
+              <nav id="series-nav" aria-label="系列目录" className="mt-10 pt-6 border-t-2 border-[var(--ink)]">
+                <div className="flex items-baseline justify-between mb-4">
+                  <p className="font-sans text-xs font-black tracking-widest text-[var(--ink)]">
+                    系列阅读顺序 · {chatterData.series}
+                  </p>
+                  <span className="font-mono text-[11px] text-[var(--ink-faint)]">共 {seriesPosts.length} 篇</span>
+                </div>
+                <ol className="space-y-2 font-sans text-sm">
+                  {seriesPosts.map((sp, i) => (
+                    <li key={sp.slug} className="flex items-baseline gap-3">
+                      <span className="font-mono text-xs text-[var(--ink-faint)] w-5 shrink-0">{i + 1}.</span>
+                      {sp.slug === chatterData.slug ? (
+                        <span className="font-bold text-[var(--accent)]">{sp.title}（本篇）</span>
+                      ) : (
+                        <Link href={`/chatter/${sp.slug}`} className="text-[var(--ink-soft)] hover:text-[var(--accent)] transition-colors">
+                          {sp.title}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
             {(prev || next) && (
               <div className="mt-8 pt-6 border-t border-[var(--rule)] grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   {prev && (
                     <Link href={`/chatter/${prev.slug}`} className="group block">
-                      <span className="font-sans text-[11px] text-[var(--ink-faint)]">← 较新一篇</span>
+                      <span className="font-sans text-[11px] text-[var(--ink-faint)]">
+                        {chatterData.series ? '← 系列上一篇' : '← 较新一篇'}
+                      </span>
                       <p className="mt-1.5 text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{prev.title}</p>
                     </Link>
                   )}
@@ -347,7 +316,9 @@ export default async function ChatterDetail({ params }: { params: Promise<{ slug
                 <div className="sm:text-right">
                   {next && (
                     <Link href={`/chatter/${next.slug}`} className="group block">
-                      <span className="font-sans text-[11px] text-[var(--ink-faint)]">更早一篇 →</span>
+                      <span className="font-sans text-[11px] text-[var(--ink-faint)]">
+                        {chatterData.series ? '系列下一篇 →' : '更早一篇 →'}
+                      </span>
                       <p className="mt-1.5 text-sm font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">{next.title}</p>
                     </Link>
                   )}

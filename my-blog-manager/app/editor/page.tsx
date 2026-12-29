@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams, useRouter } from 'next/navigation';
 import RichTextEditor, { RichTextEditorHandle } from '../../components/editor/RichTextEditor';
 import MetaMatrix from '../../components/editor/MetaMatrix';
 import FloatingImageTool from '../../components/editor/FloatingImageTool';
-import { ArrowLeft, AlertTriangle, Save, LogOut, Sparkles, Check, Loader2, RefreshCw, Maximize2, Minimize2, ListTree, PanelRight } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Save, LogOut, Sparkles, Check, Loader2, RefreshCw, Maximize2, Minimize2, ListTree, PanelRight, Eye, Link2 } from 'lucide-react';
 import { useToast } from '../../components/ToastProvider';
 import { useOperations } from '../../context/OperationContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -31,6 +32,8 @@ function EditorContent() {
   const [tags, setTags] = useState<string[]>([]);
   const [cover, setCover] = useState('');
   const [summary, setSummary] = useState('');
+  const [series, setSeries] = useState('');
+  const [seriesSuggestions, setSeriesSuggestions] = useState<string[]>([]);
   const [mood, setMood] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [content, setContent] = useState('');
@@ -43,6 +46,7 @@ function EditorContent() {
     tags: string[];
     cover: string;
     summary: string;
+    series?: string;
     mood: string;
     isPrivate: boolean;
     timestamp: number;
@@ -73,6 +77,15 @@ function EditorContent() {
   const [imgToolTarget, setImgToolTarget] = useState<'editor' | 'cover'>('editor');
 
   const editorRef = useRef<RichTextEditorHandle>(null);
+
+  const [isAiMetaLoading, setIsAiMetaLoading] = useState(false);
+  const [aiMetaModal, setAiMetaModal] = useState<{ open: boolean; summary: string; tags: string[]; needTags: boolean }>({ open: false, summary: '', tags: [], needTags: true });
+  const [refModal, setRefModal] = useState<{ open: boolean; query: string }>({ open: false, query: '' });
+  const [refItems, setRefItems] = useState<{ slug: string; title: string; date: string; summary: string; series?: string }[]>([]);
+  const [refLoading, setRefLoading] = useState(false);
+  const [previewModal, setPreviewModal] = useState<{ open: boolean; html: string; loading: boolean }>({ open: false, html: '', loading: false });
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => { setIsMounted(true); }, []);
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   // 正文每次输入都递增：hasUnsavedChanges 是布尔值，第一次置 true 后不再变化，
@@ -214,6 +227,7 @@ function EditorContent() {
         const data = await res.json();
         if (data.success) {
           setHistoryTags(data.chatterTags || []);
+          setSeriesSuggestions(data.seriesList || []);
         }
       } catch (err) {
         console.error(err);
@@ -244,7 +258,8 @@ function EditorContent() {
             setTitle(data.draft.type === 'about' ? '关于我' : (data.draft.title || ''));
             setTags(data.draft.tags || []);
             setCover(data.draft.cover || '');
-            setSummary(data.draft.description || '');
+            setSummary(data.draft.summary || data.draft.description || '');
+            setSeries(data.draft.series || '');
             setMood(data.draft.mood || '');
             setIsPrivate(Boolean(data.draft.isPrivate));
             setContent(data.draft.content || '');
@@ -305,6 +320,7 @@ function EditorContent() {
             tags,
             cover,
             summary,
+            series,
             mood,
             isPrivate,
             content: currentContent,
@@ -316,7 +332,7 @@ function EditorContent() {
     }, 1500);
 
     return () => clearTimeout(timer);
-  }, [hasUnsavedChanges, contentVersion, title, tags, cover, summary, mood, isPrivate, snapshotKey]);
+  }, [hasUnsavedChanges, contentVersion, title, tags, cover, summary, series, mood, isPrivate, snapshotKey]);
 
   const handleRestoreSnapshot = () => {
     if (!snapshotAvailable) return;
@@ -324,6 +340,7 @@ function EditorContent() {
     setTags(snapshotAvailable.tags || []);
     setCover(snapshotAvailable.cover || '');
     setSummary(snapshotAvailable.summary || '');
+    setSeries(snapshotAvailable.series || '');
     setMood(snapshotAvailable.mood || '');
     setIsPrivate(Boolean(snapshotAvailable.isPrivate));
     if (editorRef.current) {
@@ -347,7 +364,7 @@ function EditorContent() {
     if (!isLoadingTags) {
       setHasUnsavedChanges(true);
     }
-  }, [title, tags, cover, summary, mood, isPrivate]);
+  }, [title, tags, cover, summary, series, mood, isPrivate]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -379,7 +396,10 @@ function EditorContent() {
     const useMarkdown = isSourceMode && isPublish;
     const payload = {
       id: docType === 'about' ? 'about' : (currentDocId === 'new' ? pendingDocId : currentDocId),
-      type: docType, title, tags, cover, mood, description: summary,
+      type: docType, title, tags, cover, mood,
+      summary,
+      description: summary,
+      series,
       isPrivate,
       content: (useMarkdown ? handle?.getMarkdown() : handle?.getContent()) || '',
       contentFormat: useMarkdown ? 'markdown' : 'html',
@@ -397,7 +417,7 @@ function EditorContent() {
       setHasUnsavedChanges(false);
       try { localStorage.removeItem(snapshotKey); } catch {}
       setSnapshotAvailable(null);
-      showToast("已加入待保存，记得点右上角【保存到博客】；刷新页面会丢失", "info");
+      showToast("已加入待保存队列（刷新不丢），点右上角【保存到博客】写入本地文件", "success");
       if (shouldExitAfterSave) router.back();
       return;
     }
@@ -431,6 +451,107 @@ function EditorContent() {
       }
     } catch { showToast("保存失败", "error"); }
     finally { setIsSaving(false); }
+  };
+
+  // ---------- 阶段三：AI 摘要/标签、站内引用、成稿预览 ----------
+  useEscapeClose(aiMetaModal.open, () => setAiMetaModal(prev => ({ ...prev, open: false })));
+  useEscapeClose(refModal.open, () => setRefModal(prev => ({ ...prev, open: false })));
+  useEscapeClose(previewModal.open, () => setPreviewModal(prev => ({ ...prev, open: false })));
+
+  const getCurrentMarkdownForMeta = () => {
+    const handle = editorRef.current;
+    if (!handle) return '';
+    return handle.getMarkdown?.() || handle.getContent() || '';
+  };
+
+  const handleAiMetaClick = async () => {
+    const body = getCurrentMarkdownForMeta();
+    if (!body || body.replace(/<[^>]+>/g, '').trim().length < 10) {
+      showToast('请先写一点正文再生成摘要', 'warning');
+      return;
+    }
+    setIsAiMetaLoading(true);
+    try {
+      const configRes = await fetch(`/backend_config.json?t=${Date.now()}`);
+      const config = await configRes.json();
+      const res = await fetch(`http://127.0.0.1:${config.api_port}/api/drafts/ai-meta`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: body, needSummary: true, needTags: tags.length === 0, existingTags: tags })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAiMetaModal({ open: true, summary: data.summary || '', tags: data.tags || [], needTags: tags.length === 0 });
+      } else {
+        showToast(data.message || 'AI 生成失败，请检查模型设置', 'error');
+      }
+    } catch {
+      showToast('连接管理端后端失败，请确认 launcher 已启动', 'error');
+    } finally {
+      setIsAiMetaLoading(false);
+    }
+  };
+
+  const applyAiMeta = () => {
+    if (aiMetaModal.summary.trim()) setSummary(aiMetaModal.summary.trim());
+    if (aiMetaModal.needTags && aiMetaModal.tags.length > 0) {
+      const merged = Array.from(new Set([...tags, ...aiMetaModal.tags]));
+      setTags(merged);
+    }
+    setHasUnsavedChanges(true);
+    setAiMetaModal({ open: false, summary: '', tags: [], needTags: true });
+    showToast('已应用 AI 摘要与标签，可继续修改', 'success');
+  };
+
+  const openRefPicker = async () => {
+    setRefModal(prev => ({ ...prev, open: true, query: '' }));
+    setRefLoading(true);
+    try {
+      const configRes = await fetch(`/backend_config.json?t=${Date.now()}`);
+      const config = await configRes.json();
+      const res = await fetch(`http://127.0.0.1:${config.api_port}/api/drafts/published_index`);
+      const data = await res.json();
+      if (data.success) setRefItems((data.items || []).filter((x: { private?: boolean }) => !x.private));
+      else showToast(data.message || '获取杂谈列表失败', 'error');
+    } catch {
+      showToast('连接管理端后端失败', 'error');
+    } finally {
+      setRefLoading(false);
+    }
+  };
+
+  const insertRefLink = (item: { slug: string; title: string }) => {
+    const url = `/chatter/${item.slug}`;
+    editorRef.current?.insertLink(item.title, url);
+    setRefModal({ open: false, query: '' });
+    setHasUnsavedChanges(true);
+    showToast(`已插入站内引用：${item.title}`, 'success');
+  };
+
+  const openPreviewModal = async () => {
+    setPreviewModal(prev => ({ ...prev, open: true, loading: true }));
+    try {
+      const handle = editorRef.current;
+      let md = '';
+      if (handle) {
+        md = handle.isSourceMode() ? handle.getMarkdown() : handle.getMarkdown() || handle.getContent();
+      }
+      const res = await fetch('/api/markdown-preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: md })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPreviewModal({ open: true, html: data.html || '', loading: false });
+      } else {
+        showToast(data.message || '预览渲染失败', 'error');
+        setPreviewModal({ open: false, html: '', loading: false });
+      }
+    } catch {
+      showToast('预览请求失败', 'error');
+      setPreviewModal({ open: false, html: '', loading: false });
+    }
   };
 
   // 确认框支持 Esc 关闭
@@ -571,6 +692,22 @@ function EditorContent() {
 
             <div className="flex items-center gap-1.5">
               <button
+                onClick={openRefPicker}
+                className="ed-btn-quiet px-3 py-2 text-xs"
+                title="插入指向其他杂谈的站内链接（前台支持悬停预览）"
+              >
+                <Link2 size={14} />
+                <span>引用</span>
+              </button>
+              <button
+                onClick={openPreviewModal}
+                className="ed-btn-quiet px-3 py-2 text-xs"
+                title="按博客正式详情页的样式预览成稿（不落盘）"
+              >
+                <Eye size={14} />
+                <span>预览成稿</span>
+              </button>
+              <button
                 onClick={() => { setIsOutlineOpen(!isOutlineOpen); if (!isOutlineOpen) setHeadings(editorRef.current?.getHeadings() ?? []); }}
                 aria-pressed={isOutlineOpen}
                 className={`ed-btn-quiet px-3 py-2 text-xs ${isOutlineOpen ? '!border-[var(--accent)] !text-[var(--accent)] !bg-[color-mix(in_oklab,var(--accent)_8%,transparent)]' : ''}`}
@@ -702,10 +839,14 @@ function EditorContent() {
                 className="w-[360px] shrink-0 paper-card rounded-2xl border border-[var(--card-border)] flex flex-col overflow-hidden min-[1400px]:min-h-0"
               >
             <MetaMatrix
-              type={docType as 'chatter' | 'about'} tags={tags} setTags={setTags} cover={cover} setCover={setCover} summary={summary} setSummary={setSummary} mood={mood} setMood={setMood}
+              type={docType as 'chatter' | 'about'} tags={tags} setTags={setTags} cover={cover} setCover={setCover} summary={summary} setSummary={setSummary}
+              series={series} setSeries={(val) => { setSeries(val); setHasUnsavedChanges(true); }} seriesSuggestions={seriesSuggestions}
+              mood={mood} setMood={setMood}
               isPrivate={isPrivate} setIsPrivate={(val) => { setIsPrivate(val); setHasUnsavedChanges(true); }}
               historyTags={historyTags} isLoadingTags={isLoadingTags}
-              allHistoryMoods={historyMoods} onSave={(isPublish) => handleSave(isPublish, false)} isSaving={isSaving} lastSaved={lastSaved} onOpenImageTool={() => { setImgToolTarget('cover'); setIsImgToolOpen(true); }}
+              allHistoryMoods={historyMoods} onSave={(isPublish) => handleSave(isPublish, false)} isSaving={isSaving} lastSaved={lastSaved}
+              onOpenImageTool={() => { setImgToolTarget('cover'); setIsImgToolOpen(true); }}
+              onAiMetaClick={handleAiMetaClick} isAiMetaLoading={isAiMetaLoading}
                 />
               </motion.aside>
             )}
@@ -758,6 +899,143 @@ function EditorContent() {
         else { setCover(url); setIsImgToolOpen(false); }
         setHasUnsavedChanges(true);
       }} />
+
+      {isMounted ? createPortal(
+<>
+      {/* AI 摘要/标签预览确认弹窗 */}
+      <AnimatePresence>
+        {aiMetaModal.open && (
+          <div className="fixed inset-0 z-[260] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setAiMetaModal(prev => ({ ...prev, open: false }))} className="absolute inset-0 bg-slate-900/45" />
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative w-full max-w-lg paper-card-strong rounded-md border border-[var(--card-border)] shadow-xl p-7">
+              <h3 className="text-lg font-black text-[var(--ink)] flex items-center gap-2"><Sparkles size={18} className="text-[var(--accent)]" /> AI 摘要与标签预览</h3>
+              <p className="mt-1 text-xs text-[var(--ink-faint)]">满意点「应用」，也可先修改后应用；不满意点「丢弃」，原文不受影响。</p>
+
+              <div className="mt-5">
+                <label className="block text-xs font-bold text-[var(--ink-soft)] mb-2">摘要（Summary）</label>
+                <textarea
+                  rows={4}
+                  value={aiMetaModal.summary}
+                  onChange={(e) => setAiMetaModal(prev => ({ ...prev, summary: e.target.value }))}
+                  className="w-full rounded-md border border-[var(--card-border)] bg-transparent px-3 py-2.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                />
+              </div>
+
+              {aiMetaModal.needTags && (
+                <div className="mt-4">
+                  <label className="block text-xs font-bold text-[var(--ink-soft)] mb-2">建议标签（应用后会合并进当前标签）</label>
+                  <div className="flex flex-wrap gap-2">
+                    {aiMetaModal.tags.map(t => (
+                      <span key={t} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--accent-soft)] text-xs text-[var(--accent)]">
+                        # {t}
+                        <button onClick={() => setAiMetaModal(prev => ({ ...prev, tags: prev.tags.filter(x => x !== t) }))} className="hover:text-[var(--danger)]">×</button>
+                      </span>
+                    ))}
+                    {aiMetaModal.tags.length === 0 && <span className="text-xs text-[var(--ink-faint)]">本次未生成标签</span>}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-7 flex justify-end gap-2">
+                <button onClick={() => setAiMetaModal(prev => ({ ...prev, open: false }))} className="ed-btn-quiet px-4 py-2 text-xs">丢弃</button>
+                <button onClick={applyAiMeta} className="ed-btn px-5 py-2 text-xs flex items-center gap-1.5"><Check size={14} /> 应用</button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* 插入站内引用弹窗 */}
+      <AnimatePresence>
+        {refModal.open && (
+          <div className="fixed inset-0 z-[260] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setRefModal(prev => ({ ...prev, open: false }))} className="absolute inset-0 bg-slate-900/45" />
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative w-full max-w-xl paper-card-strong rounded-md border border-[var(--card-border)] shadow-xl p-6 flex flex-col max-h-[80vh]">
+              <h3 className="text-lg font-black text-[var(--ink)] flex items-center gap-2"><Link2 size={18} className="text-[var(--accent)]" /> 插入站内文章引用</h3>
+              <p className="mt-1 text-xs text-[var(--ink-faint)]">选中一篇已落盘的公开杂谈，插入 /chatter/... 链接；在前台正文中读者悬停即可预览摘要。</p>
+              <input
+                type="text" value={refModal.query}
+                onChange={(e) => setRefModal(prev => ({ ...prev, query: e.target.value }))}
+                placeholder="搜索标题、摘要或系列…"
+                className="mt-4 w-full rounded-md border border-[var(--card-border)] bg-transparent px-3 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+              />
+              <div className="mt-4 flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2">
+                {refLoading ? (
+                  <p className="py-10 text-center text-xs text-[var(--ink-faint)]">正在加载已发布文章…</p>
+                ) : (
+                  refItems.filter(it => {
+                    const q = refModal.query.trim().toLowerCase();
+                    return !q || (it.title + it.summary + (it.series || '')).toLowerCase().includes(q);
+                  }).map(it => (
+                    <button
+                      key={it.slug}
+                      onClick={() => insertRefLink(it)}
+                      className="text-left p-3 rounded-md border border-[var(--rule)] hover:border-[var(--accent)] transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-bold text-[var(--ink)]">{it.title}</span>
+                        <span className="font-mono text-[11px] text-[var(--ink-faint)] shrink-0">{it.date}</span>
+                      </div>
+                      {it.summary && <p className="mt-1 text-xs text-[var(--ink-soft)] line-clamp-1">{it.summary}</p>}
+                    </button>
+                  ))
+                )}
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button onClick={() => setRefModal(prev => ({ ...prev, open: false }))} className="ed-btn-quiet px-4 py-2 text-xs">关闭</button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* 成稿预览弹窗：套用博客详情页版式（提要、扁题图、正文样式），不写入磁盘 */}
+      <AnimatePresence>
+        {previewModal.open && (
+          <div className="fixed inset-0 z-[270] flex flex-col">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-[var(--paper)]" />
+            <div className="relative z-20 shrink-0 h-16 px-6 border-b border-[var(--rule)] bg-[var(--paper)] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="ed-label">正式成稿预览</span>
+                <span className="text-xs text-[var(--ink-faint)]">与博客详情页样式一致</span>
+              </div>
+              <button onClick={() => setPreviewModal({ open: false, html: '', loading: false })} className="ed-btn-quiet px-4 py-2 text-xs">关闭预览</button>
+            </div>
+            <div className="relative z-20 flex-1 overflow-y-auto custom-scrollbar py-8 px-4">
+              <div className="w-full max-w-[680px] mx-auto">
+                {previewModal.loading ? (
+                  <p className="py-20 text-center text-sm text-[var(--ink-faint)]">正在渲染 Markdown…</p>
+                ) : (
+                  <>
+                    <header className="border-b border-[var(--rule)] pb-6 mb-6">
+                      <span className="ed-label">杂谈 · Records</span>
+                      <h1 className="mt-3 text-3xl font-black text-[var(--ink)] leading-tight">{title || '（未填写标题）'}</h1>
+                      <p className="mt-3 text-xs text-[var(--ink-soft)]">{(date || new Date().toLocaleDateString('sv-SE'))} · {series ? `系列：${series} · ` : ''}{tags.map(t => `# ${t}`).join('  ')}</p>
+                    </header>
+                    {summary && (
+                      <div className="mb-7 border-l-2 border-[var(--accent)] pl-4 py-0.5">
+                        <p className="text-[10px] font-bold tracking-[0.14em] text-[var(--accent)] mb-1.5">提要 · SUMMARY</p>
+                        <p className="text-sm leading-[1.85] text-[var(--ink-soft)]">{summary}</p>
+                      </div>
+                    )}
+                    {cover && (
+                      <figure className="mb-8">
+                        <div className="w-full h-[200px] overflow-hidden rounded-[2px] border border-[var(--card-border)] bg-[var(--paper-deep)]">
+                          <img src={cover} alt={title} className="w-full h-full object-cover" />
+                        </div>
+                        <figcaption className="mt-2 text-center text-[11px] text-[var(--ink-faint)]">题图 · {title}</figcaption>
+                      </figure>
+                    )}
+                    <div className="preview-article" dangerouslySetInnerHTML={{ __html: previewModal.html }} />
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+</>
+, document.body) : null}
     </div>
   );
 }

@@ -36,6 +36,7 @@ function getDirActivities(dirName: string, typeLabel: '杂谈' | '说说', linkP
   return files.map(file => {
     const content = fs.readFileSync(path.join(dirPath, file), 'utf8');
     const { data } = matter(content);
+    if (data.private) return null; // 私密内容不进关于页热力图与近期更新列表
     return {
       id: `${dirName}-${file}`,
       type: typeLabel,
@@ -43,7 +44,7 @@ function getDirActivities(dirName: string, typeLabel: '杂谈' | '说说', linkP
       date: data.date || '1970-01-01 00:00:00',
       url: `/${linkPrefix}/${file.replace('.md', '')}`
     };
-  });
+  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
 }
 
 export default async function AboutPage() {

@@ -28,6 +28,11 @@ function SettingsContent() {
     bgEnabled: siteConfig.bgEnabled || false,
     buildDate: siteConfig.buildDate || "2026-03-23T00:00:00",
     icpConfig: siteConfig.icpConfig || { name: "", link: "" },
+    hideQq: siteConfig.hideQq ?? false,
+    hideWechat: siteConfig.hideWechat ?? false,
+    hideEmail: siteConfig.hideEmail ?? false,
+    hideGoogle: siteConfig.hideGoogle ?? false,
+    excludePrivateFromPublish: siteConfig.excludePrivateFromPublish ?? true,
   });
 
 

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { siteConfig } from '../../siteConfig';
+import { parseSiteDate } from '../../lib/datetime';
 
 /**
  * RSS 2.0 订阅源：/feed.xml
@@ -40,8 +41,8 @@ export async function GET(request: Request) {
           description: xmlEscape(
             data.description || content.replace(/[#>*`~\[\]!]/g, '').trim().slice(0, 120)
           ),
-          pubDate: new Date(date || '1970-01-01').toUTCString(),
-          time: new Date(date || '1970-01-01').getTime() || 0,
+          pubDate: parseSiteDate(date).toUTCString(),
+          time: parseSiteDate(date).getTime() || 0,
         });
       });
   } catch {

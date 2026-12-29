@@ -34,11 +34,13 @@ export default function ChatterPage() {
 
       const plainText = content.replace(/```[\s\S]*?```/g, ' ').replace(/~~~[\s\S]*?~~~/g, ' ');
       const charCount = plainText.replace(/\s/g, '').length;
+      const series = typeof data.series === 'string' ? data.series.trim() : '';
       return {
         slug,
         title: data.title || '',
         description: excerpt(typeof data.summary === 'string' && data.summary.trim() ? data.summary : content, 110),
         summary: typeof data.summary === 'string' ? data.summary : '',
+        series,
         content: content,
         date: data.date || '未知时间',
         tags: Array.isArray(data.tags) ? data.tags : [],

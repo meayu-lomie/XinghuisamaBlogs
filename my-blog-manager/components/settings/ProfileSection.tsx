@@ -184,6 +184,41 @@ export default function ProfileSection({ formData, handleUpdate, pushToQueue }: 
 
             </div>
 
+            {/* 公开隐私与发布边界开关 */}
+            <div className="pt-4 border-t border-slate-200 dark:border-slate-700/50 space-y-4">
+              <p className="text-xs font-black text-[var(--ink)]">公开与隐私边界（默认全部展示 / 保护私密文章）</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([
+                  { key: 'hideQq', label: '在博客页隐藏 QQ 图标' },
+                  { key: 'hideWechat', label: '在博客页隐藏微信图标' },
+                  { key: 'hideEmail', label: '在博客页隐藏邮箱图标' },
+                  { key: 'hideGoogle', label: '在博客页隐藏 Google 链接图标' },
+                ] as const).map(item => (
+                  <label key={item.key} className="flex items-center gap-3 p-3 rounded-md border border-[var(--rule)] cursor-pointer hover:border-[var(--accent-soft)] transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(safeData[item.key])}
+                      onChange={e => handleUpdate(item.key, e.target.checked)}
+                      className="w-4 h-4 accent-[var(--accent)] cursor-pointer"
+                    />
+                    <span className="text-xs font-bold text-[var(--ink-soft)]">{item.label}</span>
+                  </label>
+                ))}
+              </div>
+              <label className="flex items-start gap-3 p-3 rounded-md border border-[var(--accent-soft)] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={safeData.excludePrivateFromPublish !== false}
+                  onChange={e => handleUpdate('excludePrivateFromPublish', e.target.checked)}
+                  className="w-4 h-4 mt-0.5 accent-[var(--accent)] cursor-pointer"
+                />
+                <span className="text-xs leading-relaxed">
+                  <strong className="block text-[var(--ink)]">推送部署仓时不外发「私密」文章（推荐保持开启）</strong>
+                  <span className="text-[var(--ink-faint)]">开启后 private: true 的杂谈与说说只保留在你本机，绝不写入 GitHub 部署仓（即使部署仓是公开仓库也安全）。</span>
+                </span>
+              </label>
+            </div>
+
             <button onClick={handleSaveAll} className="ed-btn px-10 py-3 text-sm w-full md:w-auto">
               加入待保存
             </button>

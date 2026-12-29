@@ -42,7 +42,7 @@ export default async function TagDetailPage({ params }: { params: Promise<{ tag:
             <Link
               key={p.slug}
               href={`/chatter/${p.slug}`}
-              className="group flex items-center justify-between gap-4 rounded-2xl paper-card border border-[var(--card-border)] shadow-md p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all"
+              className="group flex items-center justify-between gap-4 border-b border-[var(--rule)] py-4 px-1 hover:px-3 transition-all"
             >
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 line-clamp-1 group-hover:text-[var(--accent)] transition-colors">{p.title}</h2>

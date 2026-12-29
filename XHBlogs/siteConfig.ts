@@ -17,6 +17,15 @@ export const siteConfig = {
 
   navAfter: "拾光集",
 
+  // 社交入口隐藏开关（true = 不显示该图标；日后公开站点时可在设置页一键关闭 QQ / 微信等私人联系方式）
+  hideQq: false,
+  hideWechat: false,
+  hideEmail: false,
+  hideGoogle: false,
+
+  // 推送到 GitHub（部署仓）时，是否把 private: true 的杂谈/说说从部署目录中剔除（默认 true：私密原文不上 GitHub）
+  excludePrivateFromPublish: true,
+
   // 2. 头像设置 (支持网络链接，或将图片放入 public 文件夹后使用 "/me.jpg")
   avatarUrl: "https://pub-fb69f942aae94d15ae8765a54b31b18c.r2.dev/20261119_163004_b7646f.jpg",
 

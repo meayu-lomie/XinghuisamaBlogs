@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, CloudUpload } from 'lucide-react';
 import { useOperations } from '../context/OperationContext';
@@ -28,6 +28,8 @@ export default function Navbar() {
 
 
   const pathname = usePathname();
+  const router = useRouter();
+  const [justSaved, setJustSaved] = useState(false);
   const { operations, removeOperation, clearOperations } = useOperations();
   const [isWriting, setIsWriting] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -161,8 +163,9 @@ export default function Navbar() {
 
         setIsOpBoxOpen(false);
         if (!hadError) {
-          showToast(`写入完成，正在刷新...`, "success");
-          setTimeout(() => { window.location.reload(); }, 1200);
+          showToast("已写入本地博客目录（页面未强制刷新）", "success");
+          setJustSaved(true);
+          router.refresh();
         }
 
     } catch {
@@ -191,6 +194,7 @@ export default function Navbar() {
       });
       const data = await res.json();
       if (data.success) {
+        setJustSaved(false);
         showToast(data.message || "已推送到 GitHub，等待自动上线", "success");
       } else {
         showToast(data.message || "推送失败", "error");
@@ -205,6 +209,26 @@ export default function Navbar() {
 
   return (
     <>
+      <AnimatePresence>
+        {justSaved && operations.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-[160] paper-card-strong border border-[var(--accent-soft)] border-l-4 border-l-[var(--accent)] rounded-md px-5 py-3 shadow-lg flex items-center gap-4"
+          >
+            <span className="text-xs font-bold text-[var(--ink)]">已写入本地博客，需要推送到线上仓库吗？</span>
+            <button
+              onClick={handlePublish}
+              disabled={isPublishing}
+              className="ed-btn px-3.5 py-1.5 text-xs whitespace-nowrap"
+            >
+              {isPublishing ? '推送中…' : '推送到 GitHub'}
+            </button>
+            <button onClick={() => setJustSaved(false)} className="text-xs text-[var(--ink-faint)] hover:text-[var(--ink)]">稍后再推</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <header className={`w-full fixed top-0 left-0 right-0 z-[100] transition-all duration-500 border-b ${showNav ? 'translate-y-0' : '-translate-y-full'} bg-[color-mix(in_oklab,var(--paper)_88%,transparent)] border-[var(--rule)] shadow-sm pywebview-drag-region`}>
         <div className="w-[95%] max-w-7xl mx-auto h-16 flex items-center justify-between px-4 box-border">
 

@@ -16,9 +16,11 @@
 
 - **只有两种内容类型**：`杂谈`（`XHBlogs/chatters/`）和 `说说`（`XHBlogs/moments/`）。
 - **`文章`（post）类型已彻底删除**，不要恢复：不要重建 `/posts` 路由、不要恢复 `post` 类型、不要恢复 `LatestPostsCarousel`。
+- **私密不外发**：`private: true` 的杂谈/说说在博客页面全隐藏（含详情上下篇、侧栏、关于页热力图、标签、RSS），且当 `siteConfig.excludePrivateFromPublish` 为 `true`（默认）时 `git_publish.py` 会把它们从部署仓提交中剔除；YAML 解析失败会阻断发布（fail-safe）。
 - **名称固定**「杂谈」「说说」，不要再改（曾用备选：随笔 / 动态）。
 - **内容唯一真相源 = `XHBlogs/` 目录**。后端（Python `cms_core/paths.py` 的 `get_blog_root()`、管理端 Next 服务端组件 `lib/blog-paths.ts` 的 `getBlogRoot()` / `getBlogDir()`）直接读写博客目录，路径取自 `my-blog-manager/data/deploy_config.json` 的 `blogPath`（本机已配为本仓 `XHBlogs`）。**没有同步环节**（同步架构已删除，不要重建）。
 - 相册与项目数据同理：真相源是 `XHBlogs/data/albums.ts` 与 `XHBlogs/data/projects.ts`；`my-blog-manager/data/` 下同名文件只放类型定义，不是数据副本。
+- **frontmatter 字段**：杂谈除 `title/date/tags/mood/cover/description` 外，另有 `summary`（提要，编辑器「摘要」与 AI 生成统一写入它，`description` 同步存一份作兜底）与可选 `series`（系列合集名，详情页/列表自动串联同系列）。
 - **草稿**：只有「杂谈」有草稿（存 `my-blog-manager/manager_data/drafts`）。**说说没有草稿机制**（说说页弹窗发布即落盘，别给说说加草稿，除非用户明确要求）。
 
 ## 3. 后台导航（管理端）

@@ -139,6 +139,7 @@ const CustomColorPicker = ({ activeColor, onSelect, onConfirm, recentColors, onC
 };
 export interface RichTextEditorHandle {
   insertImage: (url: string) => void;
+  insertLink: (text: string, url: string) => void;
   getContent: () => string;
   setContent: (html: string) => void;
   /** 当前内容的 Markdown 源码（源码模式直接返回编辑框内容，富文本模式由编辑器序列化） */
@@ -263,6 +264,23 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, EditorProps>(({ title, s
     insertImage: (url: string) => {
       if (editor) {
         editor.chain().focus().setImage({ src: url }).run();
+        if (onChange) onChange();
+      }
+    },
+    insertLink: (text: string, url: string) => {
+      if (mode === 'source') {
+        const snippet = `[${text}](${url})`;
+        setSourceText(prev => prev.endsWith('\n') || prev.length === 0 ? prev + snippet : prev + '\n\n' + snippet);
+        if (onChange) onChange();
+        return;
+      }
+      if (editor) {
+        const hasSelection = !editor.state.selection.empty;
+        if (hasSelection) {
+          editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+        } else {
+          editor.chain().focus().insertContent({ type: 'text', text, marks: [{ type: 'link', attrs: { href: url } }] }).run();
+        }
         if (onChange) onChange();
       }
     },

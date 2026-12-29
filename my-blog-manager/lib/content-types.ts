@@ -12,6 +12,7 @@ export interface ChatterListItem {
   cover?: string;
   description?: string;
   summary?: string;
+  series?: string;
   charCount?: number;
   readingMinutes?: number;
   formattedDate?: string;

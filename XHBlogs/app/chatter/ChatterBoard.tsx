@@ -9,6 +9,7 @@ type Chatter = {
   date: string;
   tags: string[];
   mood?: string;
+  series?: string;
   cover?: string;
   description?: string;
   readingMinutes?: number;
@@ -18,6 +19,7 @@ type Chatter = {
 export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTag, setActiveTag] = useState("全部");
+  const [activeSeries, setActiveSeries] = useState("");
   const PAGE_SIZE = 20;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -27,7 +29,9 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
     return ["全部", ...Array.from(tags)];
   }, [chatters]);
 
-  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [searchQuery, activeTag]);
+  const allSeries = useMemo(() => Array.from(new Set(chatters.map(c => c.series).filter((s): s is string => Boolean(s)))), [chatters]);
+
+  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [searchQuery, activeTag, activeSeries]);
 
   const filteredChatters = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -37,9 +41,10 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
         (chatter.description || '').toLowerCase().includes(query) ||
         chatter.content.toLowerCase().includes(query);
       const matchTag = activeTag === "全部" || chatter.tags?.includes(activeTag);
-      return matchSearch && matchTag;
+      const matchSeries = !activeSeries || chatter.series === activeSeries;
+      return matchSearch && matchTag && matchSeries;
     });
-  }, [chatters, searchQuery, activeTag]);
+  }, [chatters, searchQuery, activeTag, activeSeries]);
 
   const visibleItems = filteredChatters.slice(0, visibleCount);
 
@@ -101,6 +106,24 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
             );
           })}
         </div>
+        {allSeries.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs font-sans">
+            <span className="text-[var(--ink-faint)] mr-1">系列合集：</span>
+            {allSeries.map(s => (
+              <button
+                key={s}
+                onClick={() => setActiveSeries(activeSeries === s ? "" : s)}
+                className={`px-2.5 py-1 rounded-sm border transition-colors ${
+                  activeSeries === s
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                    : 'border-[var(--rule)] text-[var(--ink-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {filteredChatters.length === 0 ? (
@@ -140,7 +163,8 @@ export default function ChatterBoard({ chatters }: { chatters: Chatter[] }) {
                         </p>
                       )}
                       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-sans text-[var(--accent)]">
-                        {c.tags?.map(t => <span key={t}># {t}</span>)}
+                        {c.series && <span className="text-[var(--ink-soft)] border border-[var(--rule)] rounded-sm px-1.5 py-0.5 text-[10px]">{c.series}</span>}
+                      {c.tags?.map(t => <span key={t}># {t}</span>)}
                         {c.mood && <span className="text-[var(--ink-faint)]">心情 · {c.mood}</span>}
                       </div>
                     </div>
